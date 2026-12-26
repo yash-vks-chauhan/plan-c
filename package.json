@@ -20,7 +20,8 @@
     "test:worker": "node --import tsx --test worker/test.mjs",
     "stress": "tsx scripts/stress.ts",
     "check:data": "tsx scripts/check-data.ts",
-    "refresh": "tsx scripts/refresh.ts"
+    "refresh": "tsx scripts/refresh.ts",
+    "review": "tsx scripts/review.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

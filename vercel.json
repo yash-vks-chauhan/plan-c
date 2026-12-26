@@ -1,1 +1,5 @@
-{"framework":"nextjs","regions":["iad1"],"functions":{"app/api/runs/route.ts":{"maxDuration":40}}}
+{
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "functions": { "app/api/runs/route.ts": { "maxDuration": 40 } }
+}
