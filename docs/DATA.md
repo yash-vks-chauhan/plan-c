@@ -27,6 +27,10 @@ The application’s **Evidence → Source data** view compares refreshed jobs by
 - EL616 and EL617 serve opposite directions on the numbered lines. Their notices describe using a train in the opposite direction before transferring. The local lift link is inferred by matching platform descriptions. An operator must confirm the train, station and construction conditions.
 - EL613 and EL614 count for capacity. Their journeys are not verified. Each job occupies one slot. The tool does not schedule crews, sequence work within a night, establish actual travel paths or issue instructions to riders.
 
+## City geometry and current data
+
+[Station and line sources](STATION.md#building-the-city) include the open city layers, MTA path and station coordinates. These files are separate from the five planning inputs in the manifest. The app reads recent train and outage reports on the server only when requested. [Feed selection, clocks and handling of missing data](STATION.md#line-and-station-feeds) explain why the live screen can disagree with a dated plan or replay.
+
 ## Replay method
 
 Transit Lab provides MTA-derived change feeds under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Plan C filters the Parquet records by equipment and time, selects the latest instruction known at the left edge, reconstructs the active listing set by equipment and incident, records each change and renders timestamps in New York time. These are adapted excerpts. Credit goes to Transit Lab and the underlying MTA data. The project is independent of both.

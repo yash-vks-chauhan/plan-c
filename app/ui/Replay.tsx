@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
+  Box,
   ArrowRight,
   ArrowLeftRight,
   CalendarDays,
@@ -18,7 +19,9 @@ import {
 import { fmtTime, nyDate } from '../../src/engine'
 import { historyCases, intervals, overlap, replayAt } from '../../src/replay'
 import { urls } from '../../src/sources'
-import { SourceLink } from './common'
+import { SourceLink, Overlay } from './common'
+import { Stage } from './Stage'
+import { fromListings } from '../../src/ride'
 
 const clock = (t: string | number) => nyDate(t, { hour: 'numeric', minute: '2-digit' })
 const mins = (ms: number) => Math.round(ms / 60000)
@@ -28,6 +31,8 @@ export function Replay() {
   const [index, setIndex] = useState(0)
   const [time, setTime] = useState(initialT)
   const [play, setPlay] = useState(false)
+  const [archive, setArchive] = useState(false)
+  const [inspect, setInspect] = useState<number | null>(null)
   const story = historyCases[index],
     start = Date.parse(story.start),
     end = Date.parse(story.end),
@@ -35,6 +40,13 @@ export function Replay() {
   const pct = (time: number) => (100 * (time - start)) / dur + '%'
   const state = replayAt(story, time)
   const overlapTime = overlap(story)
+  const report = inspect ? state.events.find((e) => e.id === 'EL' + inspect) : null
+  const station = fromListings(state.out)
+  function openStation() {
+    setInspect(null)
+    setPlay(false)
+    setArchive(true)
+  }
   const steps = intervals(story)
   const allEvents = [
     ...new Set([
@@ -72,6 +84,93 @@ export function Replay() {
   }, [time, end])
   return (
     <div className="replay-page">
+      {archive && single && (
+        <Overlay
+          title="Oct 22, 2026 · L platform exits"
+          close={() => {
+            setPlay(false)
+            setArchive(false)
+          }}
+          wide
+        >
+          <div className="archive-screen">
+            <Stage
+              schedule={{}}
+              state={station}
+              archive={{ time, pause: () => setPlay(false) }}
+              title={'Archive · ' + fmtTime(time) + ' ET'}
+              night={0}
+              faults={[]}
+              focus={inspect}
+              inspect={(id) => {
+                setPlay(false)
+                setInspect(inspect === id ? null : id)
+              }}
+              operation
+            />
+            <div className="archive-deck">
+              <div className="archive-readout">
+                <strong>
+                  {inspect
+                    ? 'EL' +
+                      inspect +
+                      (report ? ' · Listed · ' + report.reason : ' · No listing at this time')
+                    : station.down.length + ' of 4 lifts listed out'}
+                </strong>
+                <span>Archived reports · The passage to EL615 is outside this view.</span>
+              </div>
+              <div className="archive-time">
+                <button
+                  className="icon-button"
+                  aria-label="Restart station replay"
+                  onClick={() => seek(start)}
+                >
+                  <RotateCcw size={16} />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={play ? 'Pause station replay' : 'Play station replay'}
+                  onClick={() => {
+                    if (time >= end) setTime(start)
+                    setPlay(!play)
+                  }}
+                >
+                  {play ? <Pause size={17} /> : <Play size={17} fill="currentColor" />}
+                </button>
+                <div className="archive-bar">
+                  <div aria-hidden className="archive-colors">
+                    {steps.map((q) => (
+                      <span
+                        key={q.start}
+                        style={{ width: ((q.end - q.start) / dur) * 100 + '%' }}
+                        data-reports={q.out.length}
+                      />
+                    ))}
+                  </div>
+                  <input
+                    type="range"
+                    min={start}
+                    max={end}
+                    step={1000}
+                    aria-label="Historical station time"
+                    aria-valuetext={fmtTime(time) + ' New York time'}
+                    value={Math.round(time / 1000) * 1000}
+                    onChange={(e) => seek(+e.target.value)}
+                  />
+                </div>
+                <button
+                  className="icon-button"
+                  aria-label="Next station change"
+                  onClick={() => seek(allEvents.find((e) => e > time + 100) ?? end)}
+                >
+                  <SkipForward size={17} />
+                </button>
+                <time>{fmtTime(time)}</time>
+              </div>
+            </div>
+          </div>
+        </Overlay>
+      )}
       <div className="page-heading">
         <div>
           <h1>
@@ -104,6 +203,12 @@ export function Replay() {
                 <div className="eyebrow blue">{story.date}, 2026</div>
                 <h2>{story.name}</h2>
               </div>
+              {single && (
+                <button type="button" className="btn secondary archive-link" onClick={openStation}>
+                  <Box size={16} />
+                  Watch L exits in 3D
+                </button>
+              )}
               <div className="replay-time">
                 <Clock3 size={17} />
                 {fmtTime(time)}

@@ -56,7 +56,21 @@ Run `npm run review` and open `output/independent-review.html` locally. The gene
 
 Run `npm run review -- /path/to/plan-c-responses.json`. The scorer reports disagreements by question number, exclusions and both scores against the submitted judgments. Inspect disagreements against the actual notices before changing any label. A synthetic all-uncertain export was used for software testing only. No independent reviewer or transit operator validation is claimed.
 
-## Signed-out production check
+## The 3D station
+
+[Station checks](../tests/ride.test.ts) compare each possible first barrier with the availability of both lifts on that exit. They exercise 60,736 combinations of schedule, night and local outage mask and test both directions in each. Animation checks sample complete journeys at 100 Hz. The [train tests](../tests/journey.test.ts) also check order, reported dwell times and the coupling between cars. The motion tests are distinct from the 16,384 scheduler inputs above. No test establishes conditions in the real station.
+
+The [December 26 browser record](checks/station-browser.json) includes the following passes. View counts overlap. Each pass checks navigation and horizontal fit. Selected views also run axe WCAG rules. No violations were reported in those automated scans. They cannot establish accessibility conformance or replace testing with riders and assistive technology.
+
+| Pass | Views | Conditions |
+| --- | ---: | --- |
+| Public app | 47 | Chrome desktop and phone-sized WebKit. Challenge, conditions, report sharing, planner, replays, evidence and themes. |
+| Public station | 30 | Desktop Chrome, phone-sized WebKit and 320-pixel Chromium with WebGL disabled. Real network feeds, both journeys, line and station playback. |
+| Local production build | 33 | Controlled feed responses including a future outage, missing data, delay and expiry. The same three browser configurations. |
+
+The public workflow reused cached route readings and rule-based clarification. The search and verification still ran for each submitted set of inputs. For the interactive checks, see [setup](SETUP.md#interactive-scene) and [the station script](../scripts/station-audit.mjs). The 36-view check below documents the earlier release before the 3D station was added.
+
+## Earlier signed-out production check
 
 On December 26, a clean Chrome context ran the live challenge, changed its locks and added an outage, opened a saved receipt in another tab, ran the full planner, compared options, added a failure, applied a written lock and forced an impossibility. The same browser script then used a phone-size WebKit context. The [recorded test summary](checks/browser.json) names the exercised views. This was WebKit emulation, not an iPhone hardware test.
 

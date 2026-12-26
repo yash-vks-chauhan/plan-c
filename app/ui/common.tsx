@@ -510,7 +510,13 @@ export function HowTo({ mode }: { mode: Mode }) {
         <h3>1. Try one move</h3>
         <p>
           Pick one of three scheduled jobs and move it to a hypothetical second night. A complete chain
-          needs both elevators outside maintenance.
+          needs both elevators outside maintenance. Use Follow a rider to ride each elevator, or Compare
+          rides to watch your change alongside the original. Try the other exit or scrub to any point in
+          the trip.{' '}
+          <a href="#ride" target="_blank" rel="noopener">
+            Watch a 21-second example in a new tab
+          </a>
+          .
         </p>
       </div>
       <div>
@@ -525,6 +531,21 @@ export function HowTo({ mode }: { mode: Mode }) {
         <p>
           In Planner, all nine jobs have to fit the three published windows. Check the report, then
           explore historical outage listings in Replay.
+        </p>
+      </div>
+      <div>
+        <h3>Explore the station</h3>
+        <p>
+          Drag to orbit or focus the model and use the arrow keys. Pinch to zoom, or use plus and minus.
+          Home resets the camera. Choose a level to cut away the floors above it. Each lift opens its
+          source record. Select 2D for a simpler view. The station is a stylized model of two exit
+          routes. The layout and travel times are illustrative.
+        </p>
+        <p>
+          Live station shows train reports at stops and current elevator listings. Choose a train with
+          predictions and use Ride to 6 Av to watch its estimated trip. Motion between stops is
+          simulated. Preview skips to an expected arrival. The January jobs always use the saved
+          schedule.
         </p>
       </div>
       <div className="notice">

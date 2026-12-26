@@ -2,24 +2,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import {
+  Radio,
   ChevronRight,
   CircleHelp,
   Clock3,
   FileSearch,
   History,
-  MapPinned,
   Moon,
-  PanelTop,
-  Play,
-  Route,
   Sun,
   Table2,
   Target,
   Trash2,
-  TriangleAlert,
   X,
 } from 'lucide-react'
-import { type Mode, snapshot, label } from '../../src/engine'
+import { label, cases } from '../../src/engine'
+import { Stage } from './Stage'
 import { reportDate, reportFor } from '../../src/report'
 import type { Analysis } from '../../src/contracts'
 import { clearPast, past, useRun } from './useRun'
@@ -27,25 +24,27 @@ import { AssetInfo, Constraints, HowTo, Overlay, inferenceLabel, modes } from '.
 import { Report } from './Report'
 import { Challenge } from './Challenge'
 import { Planner } from './Planner'
+import { Now } from './Now'
 import { Replay } from './Replay'
 import { Evidence } from './Evidence'
 
-const views = ['challenge', 'planner', 'replay', 'evidence'] as const
+const views = ['challenge', 'now', 'planner', 'replay', 'evidence'] as const
 type Page = (typeof views)[number]
-const names = { ...modes, replay: 'Replay', evidence: 'Evidence' }
-const icons = { challenge: Target, planner: Table2, replay: History, evidence: FileSearch }
-type Dialog = 'settings' | 'help' | 'history' | 'report' | number | null
+const names = { ...modes, now: 'Live station', replay: 'Replay', evidence: 'Evidence' }
+const icons = { challenge: Target, now: Radio, planner: Table2, replay: History, evidence: FileSearch }
+type Dialog = 'feature' | 'settings' | 'help' | 'history' | 'report' | number | null
 export default function Workspace() {
   const [page, setPage] = useState<Page>('challenge')
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(true)
   const [notice, setNotice] = useState('')
   const a = useRun('challenge'),
     b = useRun('planner')
   const current = page === 'planner' ? b : a
   const link = useRef<AbortController | null>(null)
   const close = () => {
-    if (location.hash.startsWith('#run/')) history.replaceState(null, '', '#' + page)
+    if (location.hash.startsWith('#run/') || location.hash === '#ride')
+      history.replaceState(null, '', '#' + page)
     setDialog(null)
   }
   const go = (to: Page) => {
@@ -78,6 +77,11 @@ export default function Workspace() {
       link.current?.abort()
       setDialog(null)
       setNotice('')
+      if (view === 'ride' && !id) {
+        setPage('challenge')
+        setDialog('feature')
+        return
+      }
       if (view === 'run' && id) {
         const controller = new AbortController()
         link.current = controller
@@ -198,7 +202,11 @@ export default function Workspace() {
           </div>
         </div>
       </header>
-      <main className="wrap-site" id="main" tabIndex={-1}>
+      <main
+        className={page === 'challenge' || page === 'now' ? 'wrap-site theater' : 'wrap-site'}
+        id="main"
+        tabIndex={-1}
+      >
         {notice && (
           <div className="notice flex items-center justify-between gap-3" role="status">
             {notice}
@@ -207,8 +215,10 @@ export default function Workspace() {
             </button>
           </div>
         )}
-        {page === 'challenge' ? (
+        {dialog === 'feature' ? null : page === 'challenge' ? (
           <Challenge {...props} planner={() => go('planner')} help={() => setDialog('help')} />
+        ) : page === 'now' ? (
+          <Now challenge={() => go('challenge')} inspect={props.inspect} />
         ) : page === 'planner' ? (
           <Planner {...props} />
         ) : page === 'replay' ? (
@@ -220,10 +230,10 @@ export default function Workspace() {
       <footer className="wrap-site app-footer">
         <div>
           <span>Plan C</span>
-          <b>·</b> NYC transit planning lab
+          <b>·</b> NYC · Planning simulation
         </div>
         <div className="footer-info">
-          <span>Snapshot · Dec 26, 2026 UTC</span>
+          <span>{page === 'now' ? 'Estimates may be delayed' : 'Snapshot · Dec 26, 2026 UTC'}</span>
           <b>·</b>
           <a
             href="#evidence"
@@ -236,6 +246,23 @@ export default function Workspace() {
           </a>
         </div>
       </footer>
+      {dialog === 'feature' && (
+        <Overlay title="Jan 5 · Move EL610 to Jan 6" wide close={close}>
+          <Stage
+            operation
+            feature={close}
+            schedule={{ ...cases.challenge.original, 610: 6 }}
+            comparison={{
+              original: cases.challenge.original,
+              revised: { ...cases.challenge.original, 610: 6 },
+              name: 'Move EL610',
+            }}
+            night={5}
+            faults={[]}
+            inspect={close}
+          />
+        </Overlay>
+      )}
       {dialog === 'settings' && (
         <Overlay title="Change constraints" subtitle={names[page]} close={close}>
           <Constraints runner={current} done={close} />

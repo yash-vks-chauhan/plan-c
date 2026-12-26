@@ -42,12 +42,17 @@ The puzzle uses only the first condition with three jobs and a hypothetical seco
 
 For an impossible request, the solver can identify a minimum set of locks to reconsider or individual simulated failures whose removal would help. It does not change those inputs. When a proposal exists, [one-more-outage testing](../src/resilience.ts) removes each currently unblocked modeled lift for a single night and checks the result in both ways. These are counts of test cases. No probabilities or passenger-impact estimates are inferred.
 
+## Rendering and time
+
+The [interactive station](STATION.md) uses one data model for both the Three.js scene and the SVG diagram. The renderer receives a read-only view of planned jobs, a historical instant or a recent listing. A comparison uses two views of the same night with the same extra outages. The renderer never selects, certifies or persists a schedule. Live trains and listings are independent of the optimizer.
+
 ## API
 
 All endpoints use the same origin. POST bodies must be JSON and no larger than 4,096 bytes. An operator note is limited to 240 characters. A run response can be JSON or a stream of newline-separated JSON events when `Accept: application/x-ndjson` is supplied.
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /api/arrivals` | Recent MTA L train reports and 6 Av predictions with source and retrieval timestamps. Returns 503 when the server cannot read the feed. |
 | `GET /api/scenarios` | Modes, original jobs, rules, snapshot, configured model and storage capability. This reports configuration, not a live health probe. |
 | `POST /api/runs` | Analyze a case. Supply `mode`, `locks`, `faults` and optionally `request` and `live`. |
 | `GET /api/runs/{uuid}` | Fetch a stored summary while its link is valid. No listing endpoint. |

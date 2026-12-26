@@ -7,22 +7,22 @@ import './globals.css'
 import './panels.css'
 import './research.css'
 import './responsive.css'
+import './studio.css'
 
 export const metadata: Metadata = {
   title: 'Plan C · NYC elevator maintenance lab',
   description:
-    'What happens when your backup plan fails? Test real New York subway elevator work, replay reported outages and build a verified maintenance proposal.',
+    'What happens when your backup plan fails? Follow two riders in a 3D New York subway station, explore live L train reports and test real elevator work schedules.',
   metadataBase: new URL('https://plan-c-transit.vercel.app'),
   openGraph: {
     title: 'Plan C · What happens when your backup plan fails?',
-    description:
-      'Find hidden conflicts in New York subway elevator maintenance and test the alternatives.',
+    description: 'Ride through two maintenance schedules in 3D and see which one keeps an exit open.',
     images: [
       {
         url: '/cover.png',
         width: 1600,
         height: 840,
-        alt: 'Plan C station diagram with one complete subway elevator pair',
+        alt: 'Three-level model of 14 St / 6 Av with one complete subway elevator pair',
       },
     ],
   },
@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('pc-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
+              "try{if(localStorage.getItem('pc-theme')!=='light')document.documentElement.dataset.theme='dark'}catch{}",
           }}
         />
       </head>

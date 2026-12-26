@@ -1,20 +1,23 @@
 # Plan C
 
-[![Plan C, a schematic of two subway elevator exit chains](public/cover.png)](https://plan-c-transit.vercel.app/)
+[![Plan C, a three-level cutaway of the L platform, mezzanine and 14 St](public/cover.png)](https://plan-c-transit.vercel.app/)
 
 **What happens when your backup plan fails?** During two incidents at Times Square, the published alternative for each of two elevators pointed toward the other. Both appeared on the outage list together. Plan C asks a maintenance planner a question before the work starts. Will the alternative still be there?
 
-[Try the challenge](https://plan-c-transit.vercel.app/#challenge) · [Plan nine jobs](https://plan-c-transit.vercel.app/#planner) · [Replay a real incident](https://plan-c-transit.vercel.app/#replay) · [Inspect the evidence](https://plan-c-transit.vercel.app/#evidence)
+[Try the challenge](https://plan-c-transit.vercel.app/#challenge) · [Watch the 21-second comparison](https://plan-c-transit.vercel.app/#ride) · [Live L line](https://plan-c-transit.vercel.app/#now) · [Plan nine jobs](https://plan-c-transit.vercel.app/#planner) · [Replay a real incident](https://plan-c-transit.vercel.app/#replay) · [Inspect the evidence](https://plan-c-transit.vercel.app/#evidence)
 
 This is an independent planning simulation for the Zyrelyx Global AI Hackathon. It cannot issue a work order or assure anyone of an accessible journey. For travel, check [official MTA information](https://www.mta.info/elevator-escalator-status).
 
 ## Try it in two minutes
 
-1. **Challenge.** At 14 St / 6 Av, move one of three Jan 5 jobs to a hypothetical Jan 6 window. Select each night to see which two-lift chain remains. Ask Plan C to solve, then open the trace.
+1. **Try one change.** At 14 St / 6 Av, move EL610 to the hypothetical Jan 6 window. Click **Compare rides**. Watch one rider stop at the platform and the other reach 14 St. Switch exits, rewind or fail a lift. Then ask Plan C to solve.
 2. **Planner.** Run the nine published jobs without a note. Three original checks fail. The first proposal moves three jobs and preserves the nightly counts of 3, 2 and 4. Open **Test another failure**. Options 1 and 5 cost the same, but they respond differently to another outage.
 3. **Replan.** With no extra outage selected, enter `Keep EL610 on January 5. Find another solution without adding extra maintenance nights.` The minimum becomes four. Now also lock EL609 on the board and run again. No schedule fits. Neither lock is automatically released.
 4. **Report.** Inspect the source clauses and independent counts. Download the selected option as PDF, CSV or JSON. A saved run can be opened by anyone with its link for 30 days.
-5. **Replay.** Jump to the Oct 25 overlap at Times Square. Compare the original instructions with the two listings. The displayed 85 minutes measure simultaneous reports. They cannot establish repair time or total loss of access.
+5. **Replay.** Jump to Oct 25 at Times Square. The 85 minutes measure overlapping reports. Then open Oct 22 at 14 St / 6 Av and step through the changes in 3D.
+6. **Explore the L line.** In [Live station](https://plan-c-transit.vercel.app/#now), select a reported train or zoom into a stop. Choose **Ride to 6 Av** when stop predictions are available, or enter **6 Av station** to see recent elevator listings and preview an expected arrival when predictions are available.
+
+[Inside the 3D simulation](docs/STATION.md) explains the controls, cutaway, recorded incidents, data freshness and city geometry. Train markers represent reported stops. Motion and rider times are illustrative. The station also has a 2D fallback.
 
 No sign-in is required. The label beside each answer tells you whether the run used a live model, a cached decision, a recorded extraction or local rules. The solver and second search run on the current inputs. Please keep personal information out of the optional note.
 
@@ -31,7 +34,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3217
 
 Open [localhost](http://127.0.0.1:3217). For a production build, stop the development server, run `npm run build` and then `npm run start -- --hostname 127.0.0.1 --port 3217`. [Optional hosted inference and storage](docs/SETUP.md) require their own credentials. Nothing needs to be copied from a deployed installation.
 
-## Architecture
+## Planning architecture
 
 ![Six stages from dated jobs to a verified operator report](docs/architecture.svg)
 
@@ -60,7 +63,7 @@ The two searches also agree over **16,384 tested states**. These include all loc
 
 The raw-notice development test produced **24/32 exact Gemma matches**, including two timeouts counted as misses, and **17/32** for literal ID matching. These are project labels, with some source overlap with the planner. Independent human review remains open. [Evaluation, failures and review form](docs/EVALUATION.md)
 
-For browser checks, install `npx playwright install --only-shell chromium webkit` and run `npm run audit:ui` with the app running on port 3217. Results go to `output/audit/`. The [CI workflow](.github/workflows/ci.yml) tests the production build without deployment secrets.
+For browser checks, install `npx playwright install --only-shell chromium webkit`. With the app running on port 3217, run `REPLAY_ONLY=true npm run audit:ui` for both scenarios and `npm run audit:station` for the interactive views and simulated feed failures. Results go to `output/audit/` and `output/station-audit/`. The [CI workflow](.github/workflows/ci.yml) tests the production build without deployment secrets.
 
 ## Scope and data
 

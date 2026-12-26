@@ -18,6 +18,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [@cloudflare/workers-types](https://www.npmjs.com/package/@cloudflare/workers-types/v/5.20261217.1) | 5.20261217.1 | MIT OR Apache-2.0 | Worker transitive |
 | [@cloudflare/workers-utils](https://www.npmjs.com/package/@cloudflare/workers-utils/v/0.67.1) | 0.67.1 | MIT OR Apache-2.0 | Worker transitive |
 | [@cspotcode/source-map-support](https://www.npmjs.com/package/@cspotcode/source-map-support/v/0.8.1) | 0.8.1 | MIT | Worker transitive |
+| [@dimforge/rapier3d-compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.21.0) | 0.21.0 | Apache-2.0 | App transitive |
 | [@emnapi/core](https://www.npmjs.com/package/@emnapi/core/v/1.11.3) | 1.11.3 | MIT | App transitive |
 | [@emnapi/runtime](https://www.npmjs.com/package/@emnapi/runtime/v/1.11.3) | 1.11.3 | MIT | App transitive, Worker transitive |
 | [@emnapi/wasi-threads](https://www.npmjs.com/package/@emnapi/wasi-threads/v/1.2.3) | 1.2.3 | MIT | App transitive |
@@ -175,6 +176,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [@tailwindcss/oxide-win32-x64-msvc](https://www.npmjs.com/package/@tailwindcss/oxide-win32-x64-msvc/v/4.3.5) | 4.3.5 | MIT | App transitive |
 | [@tailwindcss/oxide](https://www.npmjs.com/package/@tailwindcss/oxide/v/4.3.5) | 4.3.5 | MIT | App transitive |
 | [@tailwindcss/postcss](https://www.npmjs.com/package/@tailwindcss/postcss/v/4.3.5) | 4.3.5 | MIT | App direct |
+| [@tweenjs/tween.js](https://www.npmjs.com/package/@tweenjs/tween.js/v/23.1.3) | 23.1.3 | MIT | App transitive |
 | [@tybys/wasm-util](https://www.npmjs.com/package/@tybys/wasm-util/v/0.10.3) | 0.10.3 | MIT | App transitive |
 | [@types/chai](https://www.npmjs.com/package/@types/chai/v/5.2.3) | 5.2.3 | MIT | App transitive |
 | [@types/d3-path](https://www.npmjs.com/package/@types/d3-path/v/3.1.1) | 3.1.1 | MIT | App transitive |
@@ -185,6 +187,9 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [@types/node](https://www.npmjs.com/package/@types/node/v/26.6.12) | 26.6.12 | MIT | Worker transitive |
 | [@types/react-dom](https://www.npmjs.com/package/@types/react-dom/v/19.3.0) | 19.3.0 | MIT | App development |
 | [@types/react](https://www.npmjs.com/package/@types/react/v/19.3.4) | 19.3.4 | MIT | App development |
+| [@types/stats.js](https://www.npmjs.com/package/@types/stats.js/v/0.17.4) | 0.17.4 | MIT | App transitive |
+| [@types/three](https://www.npmjs.com/package/@types/three/v/0.188.0) | 0.188.0 | MIT | App development |
+| [@types/webxr](https://www.npmjs.com/package/@types/webxr/v/0.5.24) | 0.5.24 | MIT | App transitive |
 | [@types/ws](https://www.npmjs.com/package/@types/ws/v/8.5.10) | 8.5.10 | MIT | Worker transitive |
 | [@types/yargs-parser](https://www.npmjs.com/package/@types/yargs-parser/v/21.0.3) | 21.0.3 | MIT | Worker transitive |
 | [@types/yargs](https://www.npmjs.com/package/@types/yargs/v/17.0.24) | 17.0.24 | MIT | Worker transitive |
@@ -212,6 +217,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [expect-type](https://www.npmjs.com/package/expect-type/v/1.4.0) | 1.4.0 | Apache-2.0 | App transitive |
 | [fast-sha256](https://www.npmjs.com/package/fast-sha256/v/1.3.0) | 1.3.0 | Unlicense | App transitive |
 | [fdir](https://www.npmjs.com/package/fdir/v/6.5.0) | 6.5.0 | MIT | App transitive |
+| [fflate](https://www.npmjs.com/package/fflate/v/0.8.4) | 0.8.4 | MIT | App transitive |
 | [framer-motion](https://www.npmjs.com/package/framer-motion/v/15.0.3) | 15.0.3 | MIT | App transitive |
 | [fsevents](https://www.npmjs.com/package/fsevents/v/2.3.3) | 2.3.3 | MIT | App transitive, Worker transitive |
 | [graceful-fs](https://www.npmjs.com/package/graceful-fs/v/4.2.12) | 4.2.12 | BlueOak-1.0.0 | App transitive |
@@ -232,6 +238,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [lightningcss](https://www.npmjs.com/package/lightningcss/v/1.33.0) | 1.33.0 | MPL-2.0 | App transitive |
 | [lucide-react](https://www.npmjs.com/package/lucide-react/v/1.96.0) | 1.96.0 | ISC | App direct |
 | [magic-string](https://www.npmjs.com/package/magic-string/v/1.5.3) | 1.5.3 | MIT | App transitive |
+| [meshoptimizer](https://www.npmjs.com/package/meshoptimizer/v/1.1.1) | 1.1.1 | MIT | App transitive |
 | [miniflare](https://www.npmjs.com/package/miniflare/v/5.20261217.1) | 5.20261217.1 | MIT | Worker transitive |
 | [motion-dom](https://www.npmjs.com/package/motion-dom/v/15.0.3) | 15.0.3 | MIT | App transitive |
 | [motion-utils](https://www.npmjs.com/package/motion-utils/v/15.0.0) | 15.0.0 | MIT | App transitive |
@@ -243,6 +250,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [pako](https://www.npmjs.com/package/pako/v/1.0.11) | 1.0.11 | (MIT AND Zlib) | App transitive |
 | [path-to-regexp](https://www.npmjs.com/package/path-to-regexp/v/6.3.0) | 6.3.0 | MIT | Worker transitive |
 | [pathe](https://www.npmjs.com/package/pathe/v/2.0.3) | 2.0.3 | MIT | Worker transitive |
+| [pbf](https://www.npmjs.com/package/pbf/v/5.2.1) | 5.2.1 | BSD-3-Clause | App direct |
 | [pdf-lib](https://www.npmjs.com/package/pdf-lib/v/1.17.1) | 1.17.1 | MIT | App direct |
 | [picocolors](https://www.npmjs.com/package/picocolors/v/1.1.1) | 1.1.1 | ISC | App transitive |
 | [picomatch](https://www.npmjs.com/package/picomatch/v/4.0.7) | 4.0.7 | MIT | App transitive |
@@ -251,6 +259,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [postcss](https://www.npmjs.com/package/postcss/v/8.5.23) | 8.5.23 | MIT | App transitive |
 | [postcss](https://www.npmjs.com/package/postcss/v/8.5.35) | 8.5.35 | MIT | App direct |
 | [prettier](https://www.npmjs.com/package/prettier/v/3.10.3) | 3.10.3 | MIT | App development |
+| [protocol-buffers-schema](https://www.npmjs.com/package/protocol-buffers-schema/v/3.6.1) | 3.6.1 | MIT | App transitive |
 | [react-dom](https://www.npmjs.com/package/react-dom/v/19.3.1) | 19.3.1 | MIT | App direct |
 | [react](https://www.npmjs.com/package/react/v/19.3.1) | 19.3.1 | MIT | App direct |
 | [rolldown](https://www.npmjs.com/package/rolldown/v/1.6.0) | 1.6.0 | MIT | App transitive |
@@ -265,6 +274,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [supports-color](https://www.npmjs.com/package/supports-color/v/10.2.2) | 10.2.2 | MIT | Worker transitive |
 | [tailwindcss](https://www.npmjs.com/package/tailwindcss/v/4.3.5) | 4.3.5 | MIT | App direct |
 | [tapable](https://www.npmjs.com/package/tapable/v/2.3.6) | 2.3.6 | MIT | App transitive |
+| [three](https://www.npmjs.com/package/three/v/0.188.0) | 0.188.0 | MIT | App direct |
 | [tinybench](https://www.npmjs.com/package/tinybench/v/6.2.6) | 6.2.6 | MIT | App transitive |
 | [tinyexec](https://www.npmjs.com/package/tinyexec/v/1.6.0) | 1.6.0 | MIT | App transitive |
 | [tinyglobby](https://www.npmjs.com/package/tinyglobby/v/0.2.17) | 0.2.17 | MIT | App transitive |

@@ -7,28 +7,19 @@ import {
   ChevronRight,
   CircleCheck,
   CircleHelp,
-  Fullscreen,
+  Clock,
   Lock,
-  Maximize2,
-  Minimize2,
   RotateCcw,
-  ShieldCheck,
+  Split,
   TriangleAlert,
   X,
+  Zap,
 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { cases, checkNight, conflicts, label, type Schedule } from '../../src/engine'
-import { Station } from './Station'
-import {
-  NYC,
-  ReportButton,
-  ResultSummary,
-  RunButton,
-  SettingsButton,
-  Working,
-  Overlay,
-  settingsCount,
-} from './common'
+import { type LiftId } from '../../src/ride'
+import { Stage } from './Stage'
+import { ReportButton, ResultSummary, RunButton, SettingsButton, Working, settingsCount } from './common'
 import type { Runner } from './useRun'
 
 const routes: Record<number, string> = {
@@ -49,13 +40,15 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
   const [guess, setGuess] = useState<number | null>(null)
   const [night, setNight] = useState(5)
   const [focus, setFocus] = useState<number | null>(null)
-  const [large, setLarge] = useState(false)
+  const [before, setBefore] = useState(false)
+  const [frozen, setFrozen] = useState<Schedule | null>(null)
   const picked = guess && !r.input.locks.includes(guess) ? guess : null
-  const preview: Schedule =
-    r.proposal ?? (!r.result && picked ? { ...c.original, [picked]: 6 } : c.original)
+  const preview: Schedule = r.result
+    ? before
+      ? c.original
+      : (r.proposal ?? c.original)
+    : (frozen ?? (picked ? { ...c.original, [picked]: 6 } : c.original))
   const bad = conflicts(c, preview, r.input.faults)
-  const checks = checkNight(c, preview, night, r.input.faults)[0]
-  const pass = checks.clear.length > 0
   const reason = bad.length
     ? 'Neither pair works on Jan ' + bad[0].night + '.'
     : 'One complete pair works on each night.'
@@ -64,109 +57,80 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
     setGuess(null)
     setNight(5)
     setFocus(null)
+    setBefore(false)
+    setFrozen(null)
   }
-  const board = (
-    <div className="board">
-      <header className="board-top">
-        <NYC short />
-        <div className="flex items-center gap-3">
-          <div className="night-tabs" role="group" aria-label="Preview a night">
-            {c.nights.map((n) => (
-              <button key={n} aria-pressed={night === n} onClick={() => setNight(n)}>
-                Jan {n}
-              </button>
-            ))}
-          </div>
-          <button
-            className="icon-button"
-            title={large ? 'Collapse diagram' : 'Expand diagram'}
-            aria-label={large ? 'Collapse diagram' : 'Expand diagram'}
-            onClick={() => setLarge(!large)}
-          >
-            {large ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </button>
-        </div>
-      </header>
-      <div className="station-frame">
-        <Station
-          schedule={preview}
-          night={night}
-          faults={r.input.faults}
-          inspect={(id) => {
-            setLarge(false)
-            inspect(id)
-          }}
-          focus={focus}
-          setFocus={setFocus}
-        />
-      </div>
-      <div className="board-caption">
-        <div className="legend">
-          <span>
-            <i className="out" />
-            Affected
-          </span>
-          <span>
-            <i />
-            Outside work
-          </span>
-        </div>
-        <span className="schematic">Schematic · Select a lift to inspect</span>
-      </div>
-      <div className={'board-status ' + (pass ? 'ok' : 'blocked')} role="status">
-        <span className="state-icon">{pass ? <Check size={17} /> : <X size={17} />}</span>
-        <span>
-          <b>
-            {pass
-              ? checks.clear.length === 2
-                ? 'Both exit pairs available'
-                : 'One exit pair available'
-              : 'Both exit pairs affected'}
-          </b>
-          <span className="status-text">
-            {pass
-              ? checks.clear.map((p) => p.map(label).join(' → ')).join('  ·  ')
-              : 'No complete chain from the L platform'}
-          </span>
-        </span>
-        <span className="pair-count" aria-label={checks.clear.length + ' of 2 exit pairs available'}>
-          {checks.clear.length}
-          <span> / 2</span>
-        </span>
-      </div>
-    </div>
-  )
+  const toggleOutage = (id: LiftId, n = night) => {
+    if (r.loading) return
+    if (r.proposal && !before) {
+      const moved = c.ids.filter((i) => r.proposal?.[i] === 6)
+      setGuess(moved.length === 1 ? moved[0] : null)
+      setFrozen(moved.length > 1 ? r.proposal : null)
+    } else if (r.result) {
+      setFrozen(null)
+      setGuess(null)
+    }
+    setBefore(false)
+    r.fault({ id, night: n })
+  }
+  const configure = () => {
+    if (r.result) setGuess(null)
+    setFrozen(null)
+    setBefore(false)
+    settings()
+  }
   return (
-    <div className="challenge-page">
-      <div className="page-heading">
-        <div>
-          <h1>
-            Keep an exit open<span className="dot">.</span>
-          </h1>
-          <p>Three elevators are due for maintenance. Two exit routes depend on them.</p>
-        </div>
-        <button className="btn secondary help-btn" onClick={help}>
-          <CircleHelp size={17} />
-          How it works
-        </button>
-      </div>
-      <div className="challenge-layout">
-        {large ? (
-          <>
-            <div className="board-placeholder" />
-            <Overlay close={() => setLarge(false)} title="Station cross-section" wide>
-              {board}
-            </Overlay>
-          </>
-        ) : (
-          board
-        )}
-        <section className="panel move-card">
+    <div className="simulation-page">
+      <Stage
+        schedule={preview}
+        night={night}
+        nights={c.nights}
+        onNight={setNight}
+        faults={r.input.faults}
+        comparison={
+          r.proposal || picked || frozen
+            ? {
+                original: c.original,
+                revised: r.proposal ?? preview,
+                name: r.proposal ? 'Proposed' : 'Your move',
+              }
+            : undefined
+        }
+        focus={focus}
+        inspect={inspect}
+        onFailure={r.loading ? undefined : (id) => toggleOutage(id)}
+      />
+      <section className="mission" aria-label="Challenge controls">
+        <div className="dispatch">
+          <div className="mission-strap">
+            <span className="mission-name">
+              <span className="signal-bars">
+                <i />
+                <i />
+                <i />
+              </span>{' '}
+              Night shift
+            </span>
+            <button type="button" className="muted-action" onClick={help}>
+              <CircleHelp size={15} />
+              How it works
+            </button>
+          </div>
           {r.loading ? (
             <Working runner={r} />
           ) : r.result ? (
             <div className="after-run">
               <ResultSummary runner={r} details={report} />
+              {r.proposal && (
+                <div className="compare-switch" role="group" aria-label="Compare schedules">
+                  <button aria-pressed={before} onClick={() => setBefore(true)}>
+                    Original
+                  </button>
+                  <button aria-pressed={!before} onClick={() => setBefore(false)}>
+                    Proposed
+                  </button>
+                </div>
+              )}
               <div className="night-summary">
                 {c.nights.map((n) => {
                   const clear = checkNight(c, preview, n, r.input.faults)[0].clear
@@ -184,19 +148,29 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
                   )
                 })}
               </div>
+              {r.proposal && !before && (
+                <div className="countertest">
+                  <div>
+                    <Zap size={15} />
+                    <b>Break the backup</b>
+                  </div>
+                  <p>Try one more outage. Does the new plan hold?</p>
+                  <div>
+                    {(checkNight(c, preview, night, r.input.faults)[0].clear[0] ?? []).map((id) => (
+                      <button type="button" key={id} onClick={() => toggleOutage(id as LiftId)}>
+                        Fail {label(id)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="card-actions">
                 <ReportButton open={report} />
                 <button className="btn primary wide-btn" onClick={planner}>
                   Open full planner <ArrowRight size={17} className="end" />
                 </button>
                 <div className="flex items-center justify-between gap-2">
-                  <SettingsButton
-                    runner={r}
-                    open={() => {
-                      setGuess(null)
-                      settings()
-                    }}
-                  />
+                  <SettingsButton runner={r} open={configure} />
                   <button className="btn ghost" onClick={reset}>
                     <RotateCcw size={15} />
                     Reset
@@ -206,33 +180,45 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between">
-                <div className="eyebrow blue">
-                  <CalendarDays size={15} /> JAN 5, 2027
-                </div>
-                <span className="small-meta">10 PM – 6 AM ET</span>
-              </div>
-              <h2>{settingsCount(r) > 0 ? 'Test your constraints' : 'Move one job'}</h2>
-              <p className="choice-hint">
-                Which elevator would you move to Jan 6 to keep an exit on both nights?
+              <h1>
+                Keep an exit open<span>.</span>
+              </h1>
+              <p className="brief">
+                Three elevators are scheduled for maintenance. Move one job to Jan 6 so a rider can reach
+                the street on both nights.
               </p>
+              <div className="work-window">
+                <span>
+                  <CalendarDays size={15} />
+                  Jan 5, 2027
+                </span>
+                <i />
+                <span>
+                  <Clock size={14} />
+                  10 PM – 6 AM ET
+                </span>
+              </div>
+              <div className="question">
+                <h2>{frozen ? 'Test the last proposal' : 'Which job would you move?'}</h2>
+              </div>
               <div className="choices" role="group" aria-label="Move one elevator to January 6">
-                {c.ids.map((i) => {
-                  const locked = r.input.locks.includes(i),
-                    selected = picked === i
+                {c.ids.map((id) => {
+                  const locked = r.input.locks.includes(id)
+                  const selected = frozen ? frozen[id] === 6 : picked === id
                   return (
                     <button
-                      key={i}
+                      key={id}
                       type="button"
                       disabled={locked}
                       aria-pressed={selected}
                       onClick={() => {
-                        setGuess(selected ? null : i)
+                        setFrozen(null)
+                        setGuess(selected && !frozen ? null : id)
                         setNight(5)
                       }}
-                      onMouseEnter={() => setFocus(i)}
+                      onMouseEnter={() => setFocus(id)}
                       onMouseLeave={() => setFocus(null)}
-                      onFocus={() => setFocus(i)}
+                      onFocus={() => setFocus(id)}
                       onBlur={() => setFocus(null)}
                       className="choice"
                     >
@@ -240,8 +226,8 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
                         <LiftGlyph />
                       </span>
                       <span>
-                        <strong>{label(i)}</strong>
-                        <span>{routes[i]}</span>
+                        <strong>{label(id)}</strong>
+                        <span>{routes[id]}</span>
                       </span>
                       {locked ? (
                         <Lock className="end" size={16} />
@@ -254,21 +240,36 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
                   )
                 })}
               </div>
+              {r.input.faults.length > 0 && (
+                <div className="interrupted">
+                  {r.input.faults.map((f) => (
+                    <button
+                      type="button"
+                      key={f.id + '-' + f.night}
+                      aria-label={'Remove extra outage EL' + f.id + ' Jan ' + f.night}
+                      onClick={() => toggleOutage(f.id as LiftId, f.night)}
+                    >
+                      <Zap size={13} />
+                      {label(f.id)} out · Jan {f.night} <X size={13} />
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="feedback" aria-live="polite">
-                {picked ? (
+                {picked || frozen || r.input.faults.length ? (
                   <motion.div
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={{ opacity: 0, y: 3 }}
                     animate={{ opacity: 1, y: 0 }}
-                    key={picked}
+                    key={reason}
                     className={bad.length ? 'bad' : 'good'}
                   >
-                    {bad.length ? <TriangleAlert size={17} /> : <CircleCheck size={17} />}
+                    {bad.length ? <TriangleAlert size={16} /> : <CircleCheck size={16} />}
                     <span>{reason}</span>
                   </motion.div>
                 ) : (
                   <span>
                     {settingsCount(r)
-                      ? 'The agent may need to move multiple jobs.'
+                      ? 'Locks may require more than one change.'
                       : 'Jan 6 is a hypothetical work window.'}
                   </span>
                 )}
@@ -276,13 +277,12 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
               <div className="card-actions">
                 <RunButton runner={r} primary="Ask Plan C to solve" />
                 <div className="flex items-center justify-between gap-2">
-                  <SettingsButton
-                    runner={r}
-                    open={() => {
-                      settings()
-                    }}
-                  />
-                  <button className="btn ghost" onClick={reset} disabled={!settingsCount(r) && !picked}>
+                  <SettingsButton runner={r} open={configure} />
+                  <button
+                    className="btn ghost"
+                    onClick={reset}
+                    disabled={!settingsCount(r) && !picked && !frozen}
+                  >
                     <RotateCcw size={15} />
                     Reset
                   </button>
@@ -290,24 +290,25 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
               </div>
             </>
           )}
-        </section>
-      </div>
-      <div className="challenge-footer">
-        <p>
-          Based on MTA work scheduled at 14 St / 6 Av. <span>Planning simulation only.</span>
-        </p>
-        <button className="text-link" onClick={planner}>
-          Explore all 9 jobs <ArrowRight size={16} />
-        </button>
-      </div>
+        </div>
+        {!r.result && !r.loading && (
+          <button type="button" className="more-work" onClick={planner}>
+            <span>
+              <Split size={17} />
+              Explore all 9 jobs
+            </span>
+            <ArrowUpRight size={17} />
+          </button>
+        )}
+      </section>
     </div>
   )
 }
 function LiftGlyph() {
   return (
     <svg
-      width="25"
-      height="25"
+      width="23"
+      height="23"
       viewBox="0 0 28 28"
       fill="none"
       stroke="currentColor"
@@ -316,7 +317,7 @@ function LiftGlyph() {
       strokeLinejoin="round"
       aria-hidden
     >
-      <path d="M5 25V10a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v15M3.5 25h21M14 9v16M8 5.5l2.5-2.7L13 5.5m2.2-2.7 2.5 2.7 2.5-2.7" />
+      <path d="M5 25V10a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v15M3.5 25h21M14 9v16M8 5.5l2.5-2.7L13 5.5m2.2-2.7 2.5 2.7L23 3" />
     </svg>
   )
 }

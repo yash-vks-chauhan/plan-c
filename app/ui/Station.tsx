@@ -1,4 +1,6 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
+import { trainMotion, type Estimate } from '../../src/train'
+import type { RidePoint } from '../../src/ride'
 import { line } from 'd3-shape'
 import { Check, X } from 'lucide-react'
 import { busy, checkNight, cases, type Fault, type Schedule, label } from '../../src/engine'
@@ -42,7 +44,33 @@ function Box({ x, y, z, w, d, h, colors, stroke = 'none' }: BoxProps) {
   )
 }
 
-function Train({ prefix }: { prefix: string }) {
+function Train({
+  prefix,
+  eta,
+  seconds,
+  preview,
+}: {
+  prefix: string
+  eta?: Estimate | null
+  seconds?: number
+  preview: boolean
+}) {
+  const cars = useRef<SVGGElement>(null)
+  const target = eta?.at,
+    west = eta?.west
+  useLayoutEffect(() => {
+    let handle = 0
+    const train = cars.current!
+    function draw() {
+      const pose = trainMotion(2, seconds ?? null, eta, Date.now())
+      train.style.visibility = pose ? 'visible' : 'hidden'
+      const x = 13.5 * (pose?.x ?? 0)
+      train.setAttribute('transform', 'translate(' + x + ' ' + x * 0.14 + ')')
+      if (preview && target && seconds == null) handle = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(handle)
+  }, [target, west, eta === null, seconds, preview])
   return (
     <>
       <g transform={flat(278)}>
@@ -54,104 +82,118 @@ function Train({ prefix }: { prefix: string }) {
           <rect key={y} x="-218" y={y} width="436" height="3.8" rx="1" fill="#b3c7d4" />
         ))}
       </g>
-      {[-193, -18].map((x, k) => (
-        <g key={k}>
-          <Box
-            x={x + 5}
-            y={-72}
-            z={257}
-            w={167}
-            d={40}
-            h={14}
-            colors={['#445674', '#37475c', '#142837']}
-          />
-          <Box
-            x={x}
-            y={-79}
-            z={206}
-            w={171}
-            d={50}
-            h={52}
-            colors={['#c3d4e1', 'url(#' + prefix + 'steel)', '#8297ae']}
-            stroke="#496787"
-          />
-          <g transform={flat(205)}>
-            {many(4).map((i) => (
-              <rect key={i} x={x + 4} y={-76 + i * 14.7} width="162" height="1.4" fill="#92a9bd" />
-            ))}
-            {[30, 120].map((dx) => (
-              <rect
-                key={dx}
-                x={x + dx}
-                y="-67"
-                width="31"
-                height="19"
-                rx="3"
-                fill="#a0b3c3"
-                stroke="#d2e3ed"
+      <clipPath id={prefix + 'track'}>
+        <rect x="-216" y="172" width="432" height="148" transform={wall(0, -52, 0)} />
+      </clipPath>
+      <g clipPath={'url(#' + prefix + 'track)'}>
+        <g ref={cars}>
+          {[-193, -18].map((x, k) => (
+            <g key={k}>
+              <Box
+                x={x + 5}
+                y={-72}
+                z={257}
+                w={167}
+                d={40}
+                h={14}
+                colors={['#445674', '#37475c', '#142837']}
               />
-            ))}
-          </g>
-          <g transform={wall(x, -28, 206)}>
-            <rect x="0" width="171" y="2" height="4" fill="#eaf5fc" />
-            <rect y="8" width="171" height="21" fill="#2d445f" />
-            {many(4).map((i) => (
-              <rect key={i} x="1" width="169" y={34 + i * 5} height="1.25" fill="#778da4" />
-            ))}
-            {[6, 69, 132].map((dx, i) => (
-              <g key={i} transform={'translate(' + dx + ' 0)'}>
-                <rect
-                  y="5"
-                  width="33"
-                  height="46"
-                  rx="1.5"
-                  fill="#a6bccd"
-                  stroke="#496888"
-                  strokeWidth="1.3"
-                />
-                <rect x="3" y="10" width="12" height="19" rx="1.6" fill="#264461" />
-                <rect x="18" y="10" width="12" height="19" rx="1.6" fill="#213d58" />
-                <path d="M5 11h8v3H5zm15 0h8v3h-8z" fill="#ffedb0" />
-                <path d="M16.5 6V51" stroke="#536a85" strokeWidth="1.5" />
-              </g>
-            ))}
-            {[43, 106].map((dx, i) => (
-              <g key={i}>
-                <rect x={dx} y="11" width="22" height="14" rx="2" fill="url(#windowLight)" />
-                <path d={'M' + (dx + 12) + ' 11v14'} stroke="#526880" strokeWidth="2" />
-              </g>
-            ))}
-            <text x="55" y="33" textAnchor="middle" fontSize="4.5" fill="#203d57" fontWeight="800">
-              6 AV
-            </text>
-          </g>
-          {k === 1 && (
-            <g transform={'matrix(.62 -.34 0 1 ' + p(x + 171, -29, 206).join(' ') + ')'}>
-              <rect
-                x="0"
-                y="0"
-                width="50"
-                height="47"
-                rx="4"
-                fill="#1b3450"
-                stroke="#9ab6ce"
-                strokeWidth="2"
+              <Box
+                x={x}
+                y={-79}
+                z={206}
+                w={171}
+                d={50}
+                h={52}
+                colors={['#c3d4e1', 'url(#' + prefix + 'steel)', '#8297ae']}
+                stroke="#496787"
               />
-              <rect x="3" y="8" width="13" height="22" rx="2" fill="#5d829c" />
-              <rect x="34" y="8" width="13" height="22" rx="2" fill="#5d829c" />
-              <rect x="18" y="3" width="14" height="42" rx="2" stroke="#7a96b1" fill="none" />
-              <rect x="20" y="7" width="10" height="16" rx="2" fill="#5d829c" />
-              <path d="M21 8v8l7-8Z" fill="#81a7c6" />
-              {[7, 42].map((dx) => (
-                <g key={dx}>
-                  <circle cx={dx} cy="38" r="5" fill="#ffe991" opacity=".35" />
-                  <circle cx={dx} cy="38" r="3" fill="#fff4bc" />
+              <g transform={flat(205)}>
+                {many(4).map((i) => (
+                  <rect key={i} x={x + 4} y={-76 + i * 14.7} width="162" height="1.4" fill="#92a9bd" />
+                ))}
+                {[30, 120].map((dx) => (
+                  <rect
+                    key={dx}
+                    x={x + dx}
+                    y="-67"
+                    width="31"
+                    height="19"
+                    rx="3"
+                    fill="#a0b3c3"
+                    stroke="#d2e3ed"
+                  />
+                ))}
+              </g>
+              <g transform={wall(x, -28, 206)}>
+                <rect x="0" width="171" y="2" height="4" fill="#eaf5fc" />
+                <rect y="8" width="171" height="21" fill="#2d445f" />
+                {many(4).map((i) => (
+                  <rect key={i} x="1" width="169" y={34 + i * 5} height="1.25" fill="#778da4" />
+                ))}
+                {[6, 69, 132].map((dx, i) => (
+                  <g key={i} transform={'translate(' + dx + ' 0)'}>
+                    <rect
+                      y="5"
+                      width="33"
+                      height="46"
+                      rx="1.5"
+                      fill="#a6bccd"
+                      stroke="#496888"
+                      strokeWidth="1.3"
+                    />
+                    <rect x="3" y="10" width="12" height="19" rx="1.6" fill="#264461" />
+                    <rect x="18" y="10" width="12" height="19" rx="1.6" fill="#213d58" />
+                    <path d="M5 11h8v3H5zm15 0h8v3h-8z" fill="#ffedb0" />
+                    <path d="M16.5 6V51" stroke="#536a85" strokeWidth="1.5" />
+                  </g>
+                ))}
+                {[43, 106].map((dx, i) => (
+                  <g key={i}>
+                    <rect
+                      x={dx}
+                      y="11"
+                      width="22"
+                      height="14"
+                      rx="2"
+                      fill={'url(#' + prefix + 'windowLight)'}
+                    />
+                    <path d={'M' + (dx + 12) + ' 11v14'} stroke="#526880" strokeWidth="2" />
+                  </g>
+                ))}
+                <text x="55" y="33" textAnchor="middle" fontSize="4.5" fill="#203d57" fontWeight="800">
+                  6 AV
+                </text>
+              </g>
+              {k === 1 && (
+                <g transform={'matrix(.62 -.34 0 1 ' + p(x + 171, -29, 206).join(' ') + ')'}>
+                  <rect
+                    x="0"
+                    y="0"
+                    width="50"
+                    height="47"
+                    rx="4"
+                    fill="#1b3450"
+                    stroke="#9ab6ce"
+                    strokeWidth="2"
+                  />
+                  <rect x="3" y="8" width="13" height="22" rx="2" fill="#5d829c" />
+                  <rect x="34" y="8" width="13" height="22" rx="2" fill="#5d829c" />
+                  <rect x="18" y="3" width="14" height="42" rx="2" stroke="#7a96b1" fill="none" />
+                  <rect x="20" y="7" width="10" height="16" rx="2" fill="#5d829c" />
+                  <path d="M21 8v8l7-8Z" fill="#81a7c6" />
+                  {[7, 42].map((dx) => (
+                    <g key={dx}>
+                      <circle cx={dx} cy="38" r="5" fill="#ffe991" opacity=".35" />
+                      <circle cx={dx} cy="38" r="3" fill="#fff4bc" />
+                    </g>
+                  ))}
                 </g>
-              ))}
+              )}
             </g>
-          )}
+          ))}
         </g>
-      ))}
+      </g>
     </>
   )
 }
@@ -520,7 +562,19 @@ export function Station({
   inspect,
   focus,
   setFocus,
+  position,
+  eta,
+  preview = false,
+  seconds,
+  breaking,
+  passive,
 }: {
+  position?: RidePoint | null
+  eta?: Estimate | null
+  seconds?: number
+  preview?: boolean
+  breaking?: boolean
+  passive?: boolean
   schedule: Schedule
   night: number
   faults: Fault[]
@@ -528,6 +582,15 @@ export function Station({
   focus: number | null
   setFocus: (id: number | null) => void
 }) {
+  const marker = position
+    ? p(
+        5 +
+          position.x *
+            (Math.abs(position.x) > 4.8 ? 18.54 - (Math.abs(position.x) - 4.8) * 0.596 : 18.54),
+        22 + (position.z - 1) * 8,
+        269 - position.floor * 137
+      )
+    : null
   const prefix = useId().replace(/\W/g, '')
   const check = checkNight(cases.challenge, schedule, night, faults)[0]
   const down = (id: number) => busy(schedule, id, night, faults)
@@ -597,7 +660,7 @@ export function Station({
             <stop stopColor="#d8e5ef" />
             <stop offset="1" stopColor="#869eb4" />
           </linearGradient>
-          <linearGradient id="windowLight" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={prefix + 'windowLight'} x1="0" y1="0" x2="0" y2="1">
             <stop stopColor="#fff8ce" />
             <stop offset="1" stopColor="#c5bd94" />
           </linearGradient>
@@ -613,7 +676,7 @@ export function Station({
           )}
         </g>
         <Deck level={2} />
-        <Train prefix={prefix} />
+        <Train prefix={prefix} eta={eta} seconds={seconds} preview={preview} />
         <Person x={-135} y={16} z={275} tone="#e5a324" />
         <Person x={155} y={9} z={275} tone="#2e638d" />
         {joins(false)}
@@ -670,34 +733,51 @@ export function Station({
             </g>
           )
         })}
+        {marker && (
+          <g transform={'translate(' + marker.join(' ') + ')'} aria-hidden>
+            <circle r={21} fill="#ffce55" opacity=".3" />
+            <circle r={14} fill="#121e30" stroke="#ffcf49" strokeWidth={3} />
+            <circle r={6.5} fill="#ffcf49" />
+          </g>
+        )}
       </svg>
-      {[611, 612, 609, 610].map((id) => {
-        const [x, y, z, b] = liftCoords[id],
-          left = x < 0
-        const Icon = down(id) ? X : Check
-        return (
-          <button
-            key={id}
-            type="button"
-            className={
-              'asset-callout ' + (down(id) ? 'down' : 'up') + (focus === id ? ' highlighted' : '')
-            }
-            style={{
-              top: p(x, y, (b + z) / 2 + 4)[1] / 4.5 + '%',
-              ...(left ? { left: '3.5%' } : { right: '3.5%' }),
-            }}
-            onClick={() => inspect(id)}
-            onMouseEnter={() => setFocus(id)}
-            onMouseLeave={() => setFocus(null)}
-            onFocus={() => setFocus(id)}
-            onBlur={() => setFocus(null)}
-            aria-label={'Inspect EL' + id + ', ' + (down(id) ? 'affected' : 'outside work')}
-          >
-            <Icon size={14} strokeWidth={2.7} />
-            {label(id)}
-          </button>
-        )
-      })}
+      {!passive &&
+        [611, 612, 609, 610].map((id) => {
+          const [x, y, z, b] = liftCoords[id],
+            left = x < 0
+          const Icon = down(id) ? X : Check
+          return (
+            <button
+              key={id}
+              type="button"
+              className={
+                'asset-callout ' + (down(id) ? 'down' : 'up') + (focus === id ? ' highlighted' : '')
+              }
+              style={{
+                top: p(x, y, (b + z) / 2 + 4)[1] / 4.5 + '%',
+                ...(left ? { left: '3.5%' } : { right: '3.5%' }),
+              }}
+              onClick={() => inspect(id)}
+              onMouseEnter={() => setFocus(id)}
+              onMouseLeave={() => setFocus(null)}
+              onFocus={() => setFocus(id)}
+              onBlur={() => setFocus(null)}
+              aria-label={
+                (breaking
+                  ? faults.some((f) => f.id === id && f.night === night)
+                    ? 'Restore EL'
+                    : 'Fail EL'
+                  : 'Inspect EL') +
+                id +
+                ', ' +
+                (down(id) ? 'affected' : 'outside work')
+              }
+            >
+              <Icon size={14} strokeWidth={2.7} />
+              {label(id)}
+            </button>
+          )
+        })}
     </div>
   )
 }

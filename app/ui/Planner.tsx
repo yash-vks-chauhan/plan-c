@@ -1,16 +1,15 @@
+import { Stage } from './Stage'
 import { Resilience } from './Resilience'
 import { useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
+  Box,
   ChevronDown,
   Check,
   ChevronRight,
   CalendarDays,
-  CircleHelp,
   Clock3,
-  FileText,
   Lock,
   LockOpen,
   Plus,
@@ -33,6 +32,7 @@ import {
 } from '../../src/engine'
 import { type Runner } from './useRun'
 import {
+  Overlay,
   RunButton,
   SettingsButton,
   Working,
@@ -47,6 +47,8 @@ const c = cases.planner
 type Props = { runner: Runner; settings: () => void; report: () => void; inspect: (id: number) => void }
 export function Planner({ runner: r, settings, report, inspect }: Props) {
   const [before, setBefore] = useState(false)
+  const [view, setView] = useState(false)
+  const [night, setNight] = useState(c.nights[0])
   const shown = before ? null : r.proposal
   const schedule = shown || c.original
   const flags = conflicts(c, schedule, r.input.faults)
@@ -73,10 +75,40 @@ export function Planner({ runner: r, settings, report, inspect }: Props) {
             journeys.
           </p>
         </div>
-        <button className="btn secondary" onClick={reset}>
-          <RotateCcw size={16} />
-          Reset plan
-        </button>
+        <div className="planner-tools">
+          <button type="button" className="btn secondary" onClick={() => setView(true)}>
+            <Box size={17} />
+            View L exits in 3D
+          </button>
+          <button className="btn secondary" onClick={reset}>
+            <RotateCcw size={16} />
+            Reset plan
+          </button>
+        </div>
+        {view && (
+          <Overlay
+            title={'L exits · ' + (shown ? 'Proposed' : 'Original') + ' schedule'}
+            wide
+            close={() => setView(false)}
+          >
+            <Stage
+              schedule={schedule}
+              night={night}
+              nights={c.nights}
+              onNight={setNight}
+              faults={r.input.faults}
+              inspect={(id) => {
+                setView(false)
+                inspect(id)
+              }}
+              operation
+              comparison={
+                r.proposal ? { original: c.original, revised: r.proposal, name: 'Proposed' } : undefined
+              }
+              switchPlan={r.proposal ? () => setBefore((value) => !value) : undefined}
+            />
+          </Overlay>
+        )}
       </div>
       <div className="planner-layout">
         <div className="stack">

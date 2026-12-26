@@ -1,12 +1,14 @@
 # Credits and external work
 
-Plan C was built by Yash Chauhan with OpenAI Codex assistance for the Zyrelyx Global AI Hackathon. Codex assisted with research, implementation, prompts, the model evaluation, data processing, verification scripts, the illustration code, documentation and demonstration preparation. The source-specific itinerary rules, two searches, application, custom tool router, interface, station illustration and original mark were created for this entry. The schematic is an explanatory drawing. It does not reproduce an official station map.
+Plan C was built by Yash Chauhan with OpenAI Codex assistance for the Zyrelyx Global AI Hackathon. Codex assisted with research, implementation, prompts, the model evaluation, data processing, verification scripts, the illustration code, documentation and demonstration preparation. The source-specific itinerary rules, two searches, application, custom tool router, interface, station illustration and original mark were created for this entry. The procedural 3D scene, passengers, train, station sounds and SVG diagram were made for this entry. The station is an explanatory illustration. The city geometry uses the public data below.
 
 ## Data and model
 
 | Source | Role and treatment |
 | --- | --- |
 | [MTA developer resources](https://api.mta.info/) and [feed conditions](https://www.mta.info/developers/terms-and-conditions) | Server-hosted records for upcoming work and refreshed outage data. Proposals are separate simulator output. |
+| [MTA regular subway schedules](https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip) and [L train realtime feed](https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l) · [source terms](https://www.mta.info/developers/terms-and-conditions) | Selected L line station coordinates, path and server-parsed stop reports and estimates. Data obtained from MTA and may be delayed or incomplete. |
+| NYC Open Data [boroughs](https://data.cityofnewyork.us/d/gthc-hcne), [census blocks](https://data.cityofnewyork.us/d/wmsu-5muw), [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) · [terms](https://opendata.cityofnewyork.us/overview/#termsofuse) | Cropped, projected and simplified exteriors for the stylized [city model](STATION.md#building-the-city). |
 | [New York State Open Data](https://data.ny.gov/Transportation/MTA-Subway-Elevator-and-Escalator-Asset-Inventory/94fv-bak7) · [portal policies](https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52) | MTA asset inventory, lift descriptions and published alternative instructions. Selected records are preserved and cited. |
 | Transit Lab [outage changes](https://docs.transitlab.nyc/datasets/elevator-outages/) and [equipment history](https://docs.transitlab.nyc/datasets/elevator-equipment/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | MTA-derived records filtered by lift and time, regrouped by incident and converted from UTC for display. [Adaptation details](DATA.md) |
 | [Google Gemma 4 26B A4B IT](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) · [Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license) | Hosted pretrained model for route reading and note interpretation. No model weights or fine-tuning. Recorded outputs are labeled. |
@@ -24,6 +26,7 @@ The [npm inventory](DEPENDENCIES.md) lists every resolved app and Worker package
 | --- | --- | --- |
 | [Node.js](https://nodejs.org/), [Next.js](https://nextjs.org/), [React and React DOM](https://react.dev/) | Runtime, App Router, server handlers, interface state and rendering | [Node distribution](https://github.com/nodejs/node/blob/main/LICENSE), MIT |
 | [Tailwind CSS and PostCSS integration](https://tailwindcss.com/), [PostCSS](https://postcss.org/), [Motion](https://motion.dev/) | Styling, build transforms, transitions and reduced-motion handling | MIT |
+| [Three.js](https://threejs.org/), [pbf](https://github.com/mapbox/pbf), [Shapely](https://shapely.readthedocs.io/) | WebGL rendering, protobuf decoding, offline polygon simplification | MIT, BSD-3-Clause, BSD-3-Clause respectively |
 | [D3 Shape](https://github.com/d3/d3-shape), [Lucide React](https://lucide.dev/) | SVG path construction and UI icons | ISC and included Lucide/Feather notices |
 | [Manrope](https://fontsource.org/fonts/manrope), [IBM Plex Sans](https://fontsource.org/fonts/ibm-plex-sans), [IBM Plex Mono](https://fontsource.org/fonts/ibm-plex-mono) via Fontsource | Self-hosted typefaces | SIL OFL 1.1 |
 | [Neon serverless driver](https://github.com/neondatabase/serverless), [Zod](https://zod.dev/), [pdf-lib](https://pdf-lib.js.org/) | Parameterized PostgreSQL requests, validation and PDF export | MIT |

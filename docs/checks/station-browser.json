@@ -1,0 +1,232 @@
+{
+  "dateUTC": "2026-12-26",
+  "production": "https://plan-c-transit.vercel.app/",
+  "notes": [
+    "All three runs use signed-out Playwright browser contexts with reduced motion.",
+    "Production runs use actual server responses. Recorded model review, cache hits and rules are labeled in the app.",
+    "Fixture checks intercept the two live-data endpoints locally to exercise delay, missing data and expiry.",
+    "View counts overlap between suites. Automated checks cover only selected WCAG rules and rendered views."
+  ],
+  "productionWorkflow": {
+    "details": [
+      "desktop/challenge",
+      "desktop/asset",
+      "desktop/move",
+      "desktop/comparison",
+      "desktop/light",
+      "desktop/solved",
+      "desktop/report",
+      "desktop/settings",
+      "desktop/planner",
+      "desktop/proposal",
+      "desktop/planner-station",
+      "desktop/another-failure",
+      "desktop/revised",
+      "desktop/impossible",
+      "desktop/replay",
+      "desktop/replay1",
+      "desktop/replay2",
+      "desktop/archived-station",
+      "desktop/replay3",
+      "desktop/evidence",
+      "desktop/sources",
+      "desktop/dark",
+      "desktop/planner-dark",
+      "desktop/replay-dark",
+      "desktop/evidence-dark",
+      "phone/challenge",
+      "phone/asset",
+      "phone/move",
+      "phone/comparison",
+      "phone/light",
+      "phone/solved",
+      "phone/report",
+      "phone/settings",
+      "phone/planner",
+      "phone/proposal",
+      "phone/planner-station",
+      "phone/another-failure",
+      "phone/revised",
+      "phone/impossible",
+      "phone/replay",
+      "phone/replay1",
+      "phone/replay2",
+      "phone/archived-station",
+      "phone/replay3",
+      "phone/evidence",
+      "phone/sources",
+      "phone/dark"
+    ],
+    "issues": [],
+    "problems": []
+  },
+  "productionStations": {
+    "source": "network",
+    "views": [
+      "desktop/direct-link",
+      "desktop/opening",
+      "desktop/blocked",
+      "desktop/arrived",
+      "desktop/upper-barrier",
+      "desktop/two-schedules",
+      "desktop/line",
+      "desktop/train",
+      "desktop/preview",
+      "desktop/now",
+      "mobile/direct-link",
+      "mobile/opening",
+      "mobile/blocked",
+      "mobile/arrived",
+      "mobile/upper-barrier",
+      "mobile/two-schedules",
+      "mobile/line",
+      "mobile/train",
+      "mobile/preview",
+      "mobile/now",
+      "fallback/direct-link",
+      "fallback/opening",
+      "fallback/blocked",
+      "fallback/arrived",
+      "fallback/upper-barrier",
+      "fallback/two-schedules",
+      "fallback/line",
+      "fallback/train",
+      "fallback/preview",
+      "fallback/now"
+    ],
+    "problems": [],
+    "accessibility": [],
+    "engines": [
+      {
+        "name": "desktop",
+        "render": "webgl"
+      },
+      {
+        "name": "mobile",
+        "render": "webgl"
+      },
+      {
+        "name": "fallback",
+        "render": "fallback"
+      }
+    ],
+    "reports": [
+      {
+        "name": "desktop",
+        "terrain": "webgl",
+        "count": "1 / 6",
+        "estimates": [
+          "19m 43s",
+          "13m 26s"
+        ],
+        "listed": 0
+      },
+      {
+        "name": "mobile",
+        "terrain": "webgl",
+        "count": "1 / 6",
+        "estimates": [
+          "19m 32s",
+          "13m 15s"
+        ],
+        "listed": 0
+      },
+      {
+        "name": "fallback",
+        "terrain": "map",
+        "count": "1 / 6",
+        "estimates": [
+          "19m 19s",
+          "13m 07s"
+        ],
+        "listed": 0
+      }
+    ]
+  },
+  "localStations": {
+    "source": "test fixtures",
+    "views": [
+      "desktop/direct-link",
+      "desktop/opening",
+      "desktop/blocked",
+      "desktop/arrived",
+      "desktop/upper-barrier",
+      "desktop/two-schedules",
+      "desktop/line",
+      "desktop/train",
+      "desktop/preview",
+      "desktop/now",
+      "desktop/expired",
+      "mobile/direct-link",
+      "mobile/opening",
+      "mobile/blocked",
+      "mobile/arrived",
+      "mobile/upper-barrier",
+      "mobile/two-schedules",
+      "mobile/line",
+      "mobile/train",
+      "mobile/preview",
+      "mobile/now",
+      "mobile/expired",
+      "fallback/direct-link",
+      "fallback/opening",
+      "fallback/blocked",
+      "fallback/arrived",
+      "fallback/upper-barrier",
+      "fallback/two-schedules",
+      "fallback/line",
+      "fallback/train",
+      "fallback/preview",
+      "fallback/now",
+      "fallback/expired"
+    ],
+    "problems": [],
+    "accessibility": [],
+    "engines": [
+      {
+        "name": "desktop",
+        "render": "webgl"
+      },
+      {
+        "name": "mobile",
+        "render": "webgl"
+      },
+      {
+        "name": "fallback",
+        "render": "fallback"
+      }
+    ],
+    "reports": [
+      {
+        "name": "desktop",
+        "terrain": "webgl",
+        "count": "1 / 3",
+        "estimates": [
+          "1m 44s",
+          "2m 20s"
+        ],
+        "listed": 1
+      },
+      {
+        "name": "mobile",
+        "terrain": "webgl",
+        "count": "1 / 3",
+        "estimates": [
+          "1m 44s",
+          "2m 20s"
+        ],
+        "listed": 1
+      },
+      {
+        "name": "fallback",
+        "terrain": "map",
+        "count": "1 / 3",
+        "estimates": [
+          "1m 44s",
+          "2m 20s"
+        ],
+        "listed": 1
+      }
+    ]
+  }
+}

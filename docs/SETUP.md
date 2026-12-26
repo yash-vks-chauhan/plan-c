@@ -4,7 +4,13 @@
 
 Use Node 22.x and npm with the committed lockfile. Run `npm ci`, `npm run check` and `npm run dev -- --hostname 127.0.0.1 --port 3217`. No setup file is required. The app uses recorded, validated routes and runs the optimizer on the server. In this mode the last 15 results are kept in browser storage. The browser can still export reports. Server links require storage.
 
-The client bundles local fonts and a hand-drawn station SVG. No map token, public model credential, geolocation, camera or microphone is needed. Static analysis and the release benchmark run against the included JSON files.
+The client bundles local fonts, the city data, the procedural Three.js scene and its SVG alternative. No map token, public model credential, geolocation, camera or microphone is needed. Static analysis and the release benchmark run against the included JSON files.
+
+## Interactive scene
+
+The included geometry works immediately. Run `npx playwright install --only-shell chromium webkit` and `npm run audit:station` with the server running for reproducible feed and interaction checks. Use `REAL_CHROME=true` to select installed Google Chrome for the desktop 3D pass. `STATION_LIVE=1` checks the app's actual feeds instead of intercepted test responses. The 320-pixel case explicitly disables WebGL. With WebGL2 available, `npm run art` creates cover images from the real model.
+
+Optional rebuilds use Python 3.11+ and uv. `npm run city` retrieves and caches the public [GTFS and NYC layers](STATION.md#building-the-city) in `.cache/` and **replaces** the shipped map artifacts. Use `uv run scripts/corridor.py --check` to compare bytes without replacing the artifacts. The first run downloads current sources. Later runs reuse cached inputs unless `--refresh` is passed. New editions may differ or require a new route shape. Review any differences before changing the committed files. Check the dated planning files separately with `npm run check:data`.
 
 ## Optional database
 
