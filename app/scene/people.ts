@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from 'three'
 import { brass, coal, full, iron, light, rail, rightAngle, sides, type Rig } from './model'
 import type { RidePoint } from '../../src/ride'
+import { climb } from '../../src/stairs'
 
 const skin = ['#945739', '#e6a47c', '#b56c4b', '#e7af8c', '#70412f', '#d48a5b']
 const coats = [
@@ -15,7 +16,7 @@ const coats = [
   '#d9bf88',
 ]
 const hair = ['#251b22', '#713e28', '#120f18', '#50291c', '#201722']
-function head(p: Rig, y: number, n: number, hat = false) {
+function head(p: Rig, y: number, n: number, hat = false, detailed = false) {
   const tone = skin[n % skin.length],
     cap = hair[n % hair.length]
   p.pole(0, y - 0.14, 0, 0.134, 0.184, tone)
@@ -26,6 +27,40 @@ function head(p: Rig, y: number, n: number, hat = false) {
     p.bean(s * 0.112, y - 0.005, -0.012, 0.04, 0.068, 0.04, tone)
     p.bean(s * 0.046, y + 0.003, 0.123, 0.012, 0.017, 0.011, '#301f25')
   }
+  if (detailed) {
+    const frame = '#252934'
+    p.bean(0, y - 0.058, 0.117, 0.065, 0.009, 0.012, '#884636')
+    p.bean(0, y - 0.061, 0.116, 0.043, 0.007, 0.011, '#d39072')
+    for (const s of sides) {
+      p.bean(s * 0.047, y + 0.029, 0.121, 0.048, 0.011, 0.009, cap, 'lit', 0, -s * 0.39, -s * 0.046)
+      p.bean(s * 0.047, y + 0.004, 0.131, 0.006, 0.006, 0.006, '#b1bfbb')
+      p.bean(s * 0.126, y - 0.007, 0.019, 0.009, 0.028, 0.014, '#9d6554')
+      if (n % 2 !== 0) {
+        p.piece('ring', s * 0.053, y + 0.003, 0.141, 0.097, 0.084, 0.041, frame, 'lit', 0, s * 0.21)
+        p.pole(s * 0.053, y + 0.003, 0.14, 0.086, 0.011, '#7393a0', 'glass', rightAngle)
+        p.between([s * 0.094, y + 0.011, 0.129], [s * 0.122, y + 0.019, 0], 0.009, frame)
+      }
+    }
+    if (n % 2 !== 0) p.bean(0, y + 0.007, 0.152, 0.036, 0.012, 0.013, frame)
+    if (!hat) {
+      for (let j = -3; j <= 3; j++) {
+        p.bean(
+          0.029 * j,
+          y + 0.113 - 0.004 * j * j,
+          0.072 - j * j * 0.004,
+          0.088,
+          0.09,
+          0.11,
+          cap,
+          'lit',
+          0.18,
+          0,
+          -0.243
+        )
+      }
+      for (const s of sides) p.bean(s * 0.103, y + 0.041, 0.037, 0.029, 0.103, 0.078, cap)
+    }
+  }
   if (hat) {
     p.piece('cap', 0, y + 0.063, -0.003, 0.294, 0.265, 0.306, brass)
     p.pole(0, y + 0.055, 0, 0.3, 0.067, '#e8892d')
@@ -34,13 +69,27 @@ function head(p: Rig, y: number, n: number, hat = false) {
     p.bean(0, y + 0.05, -0.13, 0.142, 0.142, 0.15, cap)
   }
 }
-function torso(p: Rig, y: number, coat: string, number: number) {
+function torso(p: Rig, y: number, coat: string, number: number, detailed = false) {
   p.bean(0, y, 0, 0.412, 0.57, 0.27, coat)
-  p.box(0, y - 0.04, 0, 0.364, 0.352, 0.229, coat)
+  if (detailed) {
+    // Quilted silhouette with a folded collar and stitched front pockets.
+    const trim = number % 2 === 0 ? '#2b3743' : '#293449'
+    for (let i = 0; i < 5; i++)
+      p.bean(0, y - 0.21 + i * 0.089, 0, 0.407 + 0.031 * Math.cos(i * 1.469), 0.184, 0.287, coat)
+    p.bean(0, y - 0.265, 0, 0.426, 0.088, 0.272, trim)
+    p.bean(0, y + 0.224, -0.028, 0.318, 0.123, 0.281, trim)
+    p.bean(0, y + 0.163, -0.091, 0.397, 0.19, 0.236, coat)
+    p.box(0, y - 0.025, 0.145, 0.011, 0.451, 0.009, trim)
+    p.box(0, y + 0.091, 0.156, 0.017, 0.038, 0.01, rail)
+    for (const s of sides) {
+      p.bean(s * 0.126, y - 0.123, 0.116, 0.026, 0.139, 0.023, trim, 'lit', 0.128, -0.214 * s, 0.492 * s)
+      p.bean(s * 0.182, y + 0.117, 0.07, 0.047, 0.282, 0.087, trim, 'lit', 0.457, 0.389 * s, 0.11 * s)
+    }
+  } else p.box(0, y - 0.04, 0, 0.364, 0.352, 0.229, coat)
   p.bean(0, y + 0.163, 0, 0.446, 0.218, 0.262, coat)
   p.box(0, y, 0.133, 0.014, 0.387, 0.012, iron)
   p.pole(0, y + 0.211, 0.016, 0.241, 0.065, number % 2 === 0 ? '#d5a660' : '#293850')
-  head(p, y + 0.387, number, coat === '#ff943e' || number % 5 === 0)
+  head(p, y + 0.387, number, coat === '#ff943e' || number % 5 === 0, detailed)
 }
 export function walker(
   parent: Rig,
@@ -49,7 +98,8 @@ export function walker(
   y: number,
   z: number,
   angle: number,
-  walking = false
+  walking = false,
+  detailed = false
 ) {
   const p = parent.at(x, y, z, angle, walking)
   p.scale.setScalar(0.89 + 0.036 * (n % 5))
@@ -59,10 +109,18 @@ export function walker(
   p.shadow(0, 0.019, 0, 1.05, 0.69)
   const hip = p.at(0, 0.822, 0)
   hip.bean(0, 0.016, 0, 0.35, 0.24, 0.218, cloth)
-  torso(hip, 0.282, coat, n)
+  torso(hip, 0.282, coat, n, detailed)
   if (n % 2) {
     hip.bean(0, 0.276, -0.16, 0.329, 0.391, 0.185, '#363a4b')
-    hip.box(0, 0.2, -0.205, 0.283, 0.23, 0.091, '#44495b')
+    if (detailed) {
+      hip.bean(0, 0.213, -0.212, 0.309, 0.246, 0.131, '#435063')
+      hip.bean(0, 0.387, -0.17, 0.312, 0.146, 0.154, '#4e5966')
+      hip.box(0, 0.276, -0.275, 0.182, 0.011, 0.012, '#29323e')
+      hip.box(0.067, 0.264, -0.284, 0.013, 0.033, 0.006, rail)
+      hip.box(0, 0.39, -0.242, 0.079, 0.041, 0.013, '#b98754')
+      for (const s of sides)
+        hip.bean(s * 0.162, 0.31, -0.078, 0.066, 0.412, 0.09, '#344259', 'lit', 0.75)
+    } else hip.box(0, 0.2, -0.205, 0.283, 0.23, 0.091, '#44495b')
   }
   const limbs = sides.map((s) => {
     const thigh = hip.at(s * 0.093, 0, 0)
@@ -81,6 +139,18 @@ export function walker(
     elbow.bean(0, 0, 0, 0.12, 0.126, 0.127, coat)
     elbow.pole(0, -0.124, 0, 0.112, 0.261, coat)
     elbow.bean(0, -0.29, 0, 0.091, 0.135, 0.101, tone)
+    if (detailed) {
+      thigh.bean(0, -0.172, 0, 0.166, 0.441, 0.173, cloth)
+      knee.bean(0, -0.155, -0.014, 0.132, 0.31, 0.159, cloth)
+      foot.bean(0, -0.011, 0.053, 0.144, 0.116, 0.233, cloth)
+      for (let j = 0; j < 3; j++)
+        foot.box(0, 0.033 - j * 0.011, 0.051 + j * 0.021, 0.086, 0.01, 0.008, rail)
+      arm.bean(0, 0, 0, 0.163, 0.212, 0.172, coat)
+      arm.bean(0, -0.139, 0, 0.16, 0.359, 0.165, coat)
+      elbow.bean(0, -0.095, 0, 0.145, 0.327, 0.15, coat)
+      elbow.pole(0, -0.23, 0, 0.113, 0.048, '#323d54')
+      elbow.bean(-s * 0.016, -0.276, 0.052, 0.043, 0.086, 0.046, tone, 'lit', -0.44)
+    }
     if (!walking) {
       elbow.rotation.x = -0.29
       arm.rotation.x = 0.18 + s * 0.071
@@ -88,27 +158,45 @@ export function walker(
     }
     return { s, thigh, knee, foot, arm, elbow }
   })
-  function step(distance: number) {
+  function bend({ thigh, knee, foot }: (typeof limbs)[number], h: number, z: number, toe: number) {
+    const bent = Math.acos(
+      Math.max(-1, Math.min(1, (h * h + z * z - 0.385 ** 2 - 0.343 ** 2) / (2 * 0.385 * 0.343)))
+    )
+    thigh.rotation.x =
+      -Math.atan2(z, h) - Math.atan2(0.343 * Math.sin(bent), 0.385 + 0.343 * Math.cos(bent))
+    knee.rotation.x = bent
+    foot.rotation.x = -thigh.rotation.x - bent + toe
+  }
+  function step(distance: number, stride = 1) {
     const phase = (distance * full) / 1.25 + n * 2
-    hip.position.y = 0.785 + 0.023 * Math.cos(phase * 2)
-    hip.rotation.y = Math.cos(phase) * 0.058
-    for (const { s, thigh, knee, foot, arm, elbow } of limbs) {
+    hip.position.y = 0.819 - stride * (0.034 - 0.023 * Math.cos(phase * 2))
+    hip.rotation.y = stride * Math.cos(phase) * 0.058
+    for (const leg of limbs) {
+      const { s, arm, elbow } = leg
       const a = phase + (s === 1 ? 0 : Math.PI),
-        swing = Math.max(0, Math.sin(a))
-      const z = -0.292 * Math.cos(a),
+        swing = stride * Math.max(0, Math.sin(a))
+      const z = -0.292 * stride * Math.cos(a),
         h = hip.position.y - 0.092 - 0.142 * swing * swing
-      const bent = Math.acos(
-        Math.max(-1, Math.min(1, (h * h + z * z - 0.385 ** 2 - 0.343 ** 2) / (2 * 0.385 * 0.343)))
-      )
-      thigh.rotation.x =
-        -Math.atan2(z, h) - Math.atan2(0.343 * Math.sin(bent), 0.385 + 0.343 * Math.cos(bent))
-      knee.rotation.x = bent
-      foot.rotation.x = -thigh.rotation.x - bent + 0.23 * swing
-      arm.rotation.x = 0.16 - 0.34 * Math.cos(a)
-      elbow.rotation.x = -0.38 - 0.095 * Math.sin(a)
+      bend(leg, h, z, 0.23 * swing)
+      arm.rotation.x = 0.16 - 0.34 * stride * Math.cos(a)
+      elbow.rotation.x = -0.38 - 0.095 * stride * Math.sin(a)
     }
   }
-  return { p, step }
+  function stairs(progress: number, direction: 1 | -1, lane: number) {
+    const pose = climb(progress, direction)
+    p.position.set(pose.x, pose.y, lane)
+    p.scale.setScalar(1)
+    p.rotation.y = -direction * rightAngle
+    hip.position.y = pose.hip
+    hip.rotation.y = Math.cos(progress * Math.PI) * 0.043 * pose.relax
+    for (const [i, leg] of limbs.entries()) {
+      const { z, h, swing } = pose.feet[i]
+      bend(leg, h, z, 0.093 * swing)
+      leg.arm.rotation.x = 0.119 + 1.28 * z
+      leg.elbow.rotation.x = -0.46 - 0.16 * swing
+    }
+  }
+  return { p, step, stairs }
 }
 
 // Adult rider, seated, with push rims, front casters and articulated elbows.

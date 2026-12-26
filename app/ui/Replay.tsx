@@ -20,18 +20,20 @@ import { fmtTime, nyDate } from '../../src/engine'
 import { historyCases, intervals, overlap, replayAt } from '../../src/replay'
 import { urls } from '../../src/sources'
 import { SourceLink, Overlay } from './common'
+import { incidentAt, reading, replayPath, type IncidentCamera } from '../../src/incident'
+import { IncidentView } from './IncidentView'
 import { Stage } from './Stage'
 import { fromListings } from '../../src/ride'
 
 const clock = (t: string | number) => nyDate(t, { hour: 'numeric', minute: '2-digit' })
 const mins = (ms: number) => Math.round(ms / 60000)
-const initial = historyCases[0]
-const initialT = overlap(initial).start + 60000
-export function Replay() {
-  const [index, setIndex] = useState(0)
-  const [time, setTime] = useState(initialT)
+export function Replay({ path = '' }: { path?: string }) {
+  const initial = replayPath(path)
+  const [index, setIndex] = useState(initial.index)
+  const [time, setTime] = useState(() => overlap(historyCases[initial.index]).start + 60000)
+  const [camera, setCamera] = useState<IncidentCamera>('station')
   const [play, setPlay] = useState(false)
-  const [archive, setArchive] = useState(false)
+  const [archive, setArchive] = useState(initial.archive)
   const [inspect, setInspect] = useState<number | null>(null)
   const story = historyCases[index],
     start = Date.parse(story.start),
@@ -42,7 +44,11 @@ export function Replay() {
   const overlapTime = overlap(story)
   const report = inspect ? state.events.find((e) => e.id === 'EL' + inspect) : null
   const station = fromListings(state.out)
+  const pair = incidentAt(story, time)
+  const summary = pair ? reading(pair, camera) : null
   function openStation() {
+    history.replaceState(history.state, '', '#replay/' + story.key + '/scene')
+    setCamera('station')
     setInspect(null)
     setPlay(false)
     setArchive(true)
@@ -62,6 +68,7 @@ export function Replay() {
     setPlay(false)
   }
   function select(i: number) {
+    history.replaceState(history.state, '', '#replay/' + historyCases[i].key)
     setIndex(i)
     setTime(overlap(historyCases[i]).start + 60000)
     setPlay(false)
@@ -84,40 +91,56 @@ export function Replay() {
   }, [time, end])
   return (
     <div className="replay-page">
-      {archive && single && (
+      {archive && (
         <Overlay
-          title="Oct 22, 2026 · L platform exits"
+          title={single ? 'Oct 22, 2026 · L platform exits' : story.date + ', 2026 · ' + story.name}
           close={() => {
             setPlay(false)
             setArchive(false)
+            history.replaceState(history.state, '', '#replay/' + story.key)
           }}
           wide
         >
           <div className="archive-screen">
-            <Stage
-              schedule={{}}
-              state={station}
-              archive={{ time, pause: () => setPlay(false) }}
-              title={'Archive · ' + fmtTime(time) + ' ET'}
-              night={0}
-              faults={[]}
-              focus={inspect}
-              inspect={(id) => {
-                setPlay(false)
-                setInspect(inspect === id ? null : id)
-              }}
-              operation
-            />
+            {pair ? (
+              <IncidentView
+                minutes={mins(overlapTime.ms)}
+                value={pair}
+                view={camera}
+                select={setCamera}
+              />
+            ) : (
+              <Stage
+                schedule={{}}
+                state={station}
+                archive={{ time, pause: () => setPlay(false) }}
+                title={'Archive · ' + fmtTime(time) + ' ET'}
+                night={0}
+                faults={[]}
+                focus={inspect}
+                inspect={(id) => {
+                  setPlay(false)
+                  setInspect(inspect === id ? null : id)
+                }}
+                operation
+              />
+            )}
             <div className="archive-deck">
               <div className="archive-readout">
                 <strong>
-                  {inspect
-                    ? 'EL' +
-                      inspect +
-                      (report ? ' · Listed · ' + report.reason : ' · No listing at this time')
-                    : station.down.length + ' of 4 lifts listed out'}
+                  {summary
+                    ? summary.title
+                    : inspect
+                      ? 'EL' +
+                        inspect +
+                        (report ? ' · Listed · ' + report.reason : ' · No listing at this time')
+                      : station.down.length + ' of 4 lifts listed out'}
                 </strong>
-                <span>Archived reports · The passage to EL615 is outside this view.</span>
+                <span>
+                  {summary
+                    ? summary.body
+                    : 'Archived reports · The passage to EL615 is outside this view.'}
+                </span>
               </div>
               <div className="archive-time">
                 <button
@@ -144,6 +167,7 @@ export function Replay() {
                         key={q.start}
                         style={{ width: ((q.end - q.start) / dur) * 100 + '%' }}
                         data-reports={q.out.length}
+                        data-affected={q.affected}
                       />
                     ))}
                   </div>
@@ -203,12 +227,10 @@ export function Replay() {
                 <div className="eyebrow blue">{story.date}, 2026</div>
                 <h2>{story.name}</h2>
               </div>
-              {single && (
-                <button type="button" className="btn secondary archive-link" onClick={openStation}>
-                  <Box size={16} />
-                  Watch L exits in 3D
-                </button>
-              )}
+              <button type="button" className="btn secondary archive-link" onClick={openStation}>
+                <Box size={16} />
+                {single ? 'Watch L exits in 3D' : times ? 'See entrances in 3D' : 'See platforms in 3D'}
+              </button>
               <div className="replay-time">
                 <Clock3 size={17} />
                 {fmtTime(time)}

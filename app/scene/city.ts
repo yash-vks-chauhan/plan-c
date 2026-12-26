@@ -1,53 +1,99 @@
 import * as T from 'three'
 import { express } from './express'
 import type { TravelFrame } from '../../src/journey'
-import { cityGeometry } from './terrain'
-import { project, type View, type extent } from '../../src/corridor'
-import { Model, type Rig } from './model'
+import { buildCinema } from './cinema'
+import { clamp, type View, type extent } from '../../src/corridor'
+import type { Atlas } from '../../src/district'
 
 type Frame = ReturnType<typeof extent>
-// Small, illustrative spans help orient the river crossing. Their anchors
-// are independent scenery, not additional stations or subway tracks.
-function span(root: Rig, a: ReturnType<typeof project>, b: typeof a) {
-  const length = Math.hypot(b.x - a.x, b.z - a.z)
-  const g = root.at((a.x + b.x) / 2, 0, (a.z + b.z) / 2, -Math.atan2(b.z - a.z, b.x - a.x))
-  g.box(0, 0.128, 0, length, 0.052, 0.061, '#657c92', 'flat')
-  for (const s of [-1, 1]) {
-    g.box(0.237 * length * s, 0.163, 0, 0.034, 0.386, 0.08, '#8fa6b5', 'flat')
-    g.bean(0.237 * length * s, 0.371, 0, 0.042, 0.039, 0.043, '#ff9c68', 'flat')
-  }
-  for (const [x1, x2, h1, h2] of [
-    [-0.5, -0.237, 0.13, 0.34],
-    [-0.237, 0.237, 0.34, 0.34],
-    [0.237, 0.5, 0.34, 0.13],
-  ]) {
-    const path = (n: number) => [
-      length * (x1 + (x2 - x1) * n),
-      h1 + (h2 - h1) * n - 4 * n * (1 - n) * (x1 === -0.237 ? 0.166 : 0.05),
-      0,
-    ]
-    for (let k = 0; k < 10; k++) {
-      const at = path(k / 10)
-      g.between(at, path((k + 1) / 10), 0.011, '#9daed3', 'flat', 'box')
-      if (k % 2) g.between(at, [at[0], 0.133, 0], 0.008, '#adc3db', 'flat', 'box')
-    }
-  }
+export type StreetEye = { x: number; z: number; yaw: number; pitch: number; height: number }
+type Conditions = {
+  sun: number
+  clock: number
+  eye?: StreetEye
+  location?: string
+  delta?: number
+  reduced?: boolean
 }
-export function buildCity(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, buffer: ArrayBuffer) {
-  const terrain = cityGeometry(buffer)
-  const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
+export function buildCity(
+  canvas: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
+  buffer: ArrayBuffer,
+  atlas: Atlas
+) {
+  const world = buildCinema(canvas, gl, buffer, atlas, true)
+  const { u: uniforms, renderer, scene, terrain, env, district } = world
   renderer.setClearColor(0x081320, 0)
-  const scene = new T.Scene()
-  const kit = new Model()
-  span(kit.root, project(-73.9993, 40.708), project(-73.9891, 40.6994))
-  span(kit.root, project(-73.9964, 40.7139), project(-73.98485, 40.7004))
-  span(kit.root, project(-73.9856, 40.7181), project(-73.9647, 40.7122))
-  span(kit.root, project(-73.9615, 40.759), project(-73.9458, 40.7504))
-  kit.mount(scene)
+  const ocean = new T.Mesh(
+    new T.PlaneGeometry(162, 162),
+    new T.ShaderMaterial({
+      uniforms,
+      vertexShader: `
+      varying vec2 offset;
+      void main(){
+        offset=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+      fragmentShader: `
+      varying vec2 offset;
+      uniform float sun;
+      uniform float clock;
+      uniform float street;
+      void main(){
+        vec2 q=offset+vec2(3.,6.);
+        float n=sin(q.y*76.+.6*sin(q.x*15.-clock*.44)+sin(59.*q.y+clock*.81));
+        float ripple=pow(abs(n),6.)*smoothstep(.05,1.,sin(12.1*q.x+19.*q.y+clock*.58));
+        vec3 sea=mix(vec3(.037,.153,.239),vec3(.21,.526,.663),sun);
+        vec3 c=sea+vec3(.105,.163,.164)*ripple*(.44+sun*.3);
+        gl_FragColor=vec4(mix(c,mix(vec3(.12,.21,.31),vec3(.7,.8,.85),sun),street*.86),1.);
+      }`,
+    })
+  )
+  ocean.rotation.x = -Math.PI / 2
+  ocean.position.y = -0.042
+  scene.add(ocean)
   const camera = new T.OrthographicCamera(-20, 20, 20, -20, 0.06, 230)
-  scene.add(terrain.mesh, terrain.glow)
+  scene.add(terrain.glow)
   let train: ReturnType<typeof express> | undefined
-  function draw(width: number, height: number, frame: Frame, view: View, film?: TravelFrame) {
+  function draw(
+    width: number,
+    height: number,
+    frame: Frame,
+    view: View,
+    film?: TravelFrame,
+    conditions: Conditions = { sun: 0, clock: 0 }
+  ) {
+    const { eye, clock, sun, location = '', delta = 0, reduced = false } = conditions
+    if (eye) {
+      ocean.visible = false
+      const x = eye.x * 500,
+        z = eye.z * 500,
+        d = 47 * Math.cos(eye.pitch)
+      return world.draw(
+        width,
+        height,
+        {
+          eye: { x, z, y: eye.height },
+          target: {
+            x: x + d * Math.cos(eye.yaw),
+            y: eye.height + 47 * Math.sin(eye.pitch),
+            z: z + d * Math.sin(eye.yaw),
+          },
+          fov: width > height ? 66 : 76,
+        },
+        sun >= 0.5 ? 'Daylight' : 'After dark',
+        clock,
+        delta,
+        reduced || uniforms.cinema.value === 0,
+        location
+      )
+    }
+    ocean.visible = true
+    uniforms.cinema.value = 0
+    uniforms.dusk.value = uniforms.wet.value = 0
+    uniforms.skyColor.value.set(0.14 + 0.58 * sun, 0.225 + 0.57 * sun, 0.342 + 0.53 * sun)
+    uniforms.compass.value.set(-0.711, 0.614, 0.416).normalize()
+    env.sky.visible = env.river.visible = false
     const density = Math.min(2, devicePixelRatio, Math.max(1, Math.sqrt(2_100_000 / (width * height))))
     if (canvas.width !== Math.floor(width * density) || canvas.height !== Math.floor(height * density)) {
       renderer.setDrawingBufferSize(width, height, density)
@@ -55,6 +101,20 @@ export function buildCity(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext,
     terrain.bulbs.size = Math.min(3, 0.8 + frame.scale / 89)
     const x = frame.x,
       z = frame.z
+    const near =
+      clamp((frame.scale - 72) / 104, 0, 1) *
+      clamp(124000 / frame.scale + (Math.hypot(width, height) * 331) / frame.scale, 530, 1120)
+    uniforms.focus.value.set(x * 500, z * 500)
+    uniforms.radius.value = near
+    uniforms.street.value = 0
+    uniforms.sun.value = sun
+    uniforms.clock.value = clock
+    uniforms.density.value = frame.scale
+    terrain.bulbs.opacity = 0.86 * (1 - sun)
+    terrain.glow.visible = sun < 1
+    const pending = district?.update(x * 500, z * 500, near) ?? false
+    world.animate(x * 500, z * 500, clock, location, frame.scale > 250)
+    district.light(renderer, pending, world.structures)
     camera.left = -width / 2 / frame.scale
     camera.top = height / 2 / frame.scale
     camera.right = -camera.left
@@ -75,14 +135,13 @@ export function buildCity(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext,
       renderer.render(train.scene, camera)
       renderer.autoClear = true
     }
+    return pending
   }
   function dispose() {
     train?.dispose()
-    kit.dispose()
-    scene.clear()
-    terrain.dispose()
-    renderer.dispose()
-    canvas.width = canvas.height = 1
+    ocean.geometry.dispose()
+    ocean.material.dispose()
+    world.dispose()
   }
   return { draw, dispose }
 }

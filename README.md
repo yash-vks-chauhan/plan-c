@@ -4,20 +4,26 @@
 
 **What happens when your backup plan fails?** During two incidents at Times Square, the published alternative for each of two elevators pointed toward the other. Both appeared on the outage list together. Plan C asks a maintenance planner a question before the work starts. Will the alternative still be there?
 
-[Try the challenge](https://plan-c-transit.vercel.app/#challenge) · [Watch the 21-second comparison](https://plan-c-transit.vercel.app/#ride) · [Live L line](https://plan-c-transit.vercel.app/#now) · [Plan nine jobs](https://plan-c-transit.vercel.app/#planner) · [Replay a real incident](https://plan-c-transit.vercel.app/#replay) · [Inspect the evidence](https://plan-c-transit.vercel.app/#evidence)
+[Watch the comparison](https://plan-c-transit.vercel.app/) · [Try the challenge](https://plan-c-transit.vercel.app/#challenge) · [Ride the L in Brooklyn](https://plan-c-transit.vercel.app/#city/livonia/train/window) · [Live L line](https://plan-c-transit.vercel.app/#now) · [Plan nine jobs](https://plan-c-transit.vercel.app/#planner) · [Replay a real incident](https://plan-c-transit.vercel.app/#replay) · [Inspect the evidence](https://plan-c-transit.vercel.app/#evidence)
 
 This is an independent planning simulation for the Zyrelyx Global AI Hackathon. It cannot issue a work order or assure anyone of an accessible journey. For travel, check [official MTA information](https://www.mta.info/elevator-escalator-status).
 
 ## Try it in two minutes
 
-1. **Try one change.** At 14 St / 6 Av, move EL610 to the hypothetical Jan 6 window. Click **Compare rides**. Watch one rider stop at the platform and the other reach 14 St. Switch exits, rewind or fail a lift. Then ask Plan C to solve.
+1. **Ride both schedules.** The same L train leaves 14 St / 6 Av on both sides. With EL610 moved to a hypothetical Jan 6 window, the rider on the right reaches the street. Open the dashboard, try your own move, then ask Plan C to solve.
 2. **Planner.** Run the nine published jobs without a note. Three original checks fail. The first proposal moves three jobs and preserves the nightly counts of 3, 2 and 4. Open **Test another failure**. Options 1 and 5 cost the same, but they respond differently to another outage.
 3. **Replan.** With no extra outage selected, enter `Keep EL610 on January 5. Find another solution without adding extra maintenance nights.` The minimum becomes four. Now also lock EL609 on the board and run again. No schedule fits. Neither lock is automatically released.
 4. **Report.** Inspect the source clauses and independent counts. Download the selected option as PDF, CSV or JSON. A saved run can be opened by anyone with its link for 30 days.
-5. **Replay.** Jump to Oct 25 at Times Square. The 85 minutes measure overlapping reports. Then open Oct 22 at 14 St / 6 Av and step through the changes in 3D.
-6. **Explore the L line.** In [Live station](https://plan-c-transit.vercel.app/#now), select a reported train or zoom into a stop. Choose **Ride to 6 Av** when stop predictions are available, or enter **6 Av station** to see recent elevator listings and preview an expected arrival when predictions are available.
+5. **Replay.** [Step through Times Square](https://plan-c-transit.vercel.app/#replay/times-oct/scene). The 85 minutes measure overlapping reports. Check what changes as each listing appears and disappears.
+6. **Test another station.** At [Livonia Av](https://plan-c-transit.vercel.app/#city/livonia/access) a 3 crosses above the L. Try closing EL772 and then EL771. Which closure cuts off both platforms? The experiment leaves the January schedule untouched.
 
-[Inside the 3D simulation](docs/STATION.md) explains the controls, cutaway, recorded incidents, data freshness and city geometry. Train markers represent reported stops. Motion and rider times are illustrative. The station also has a 2D fallback.
+## Take the long way home
+
+[![A scheduled 3 crosses above an L at Livonia Av](public/shots/livonia-0.webp)](https://plan-c-transit.vercel.app/#city)
+
+- **Explore NYC** opens 12 locations. Watch the [7 overhead at sunset](https://plan-c-transit.vercel.app/#city/queens/street), follow a [7 into Court Square](https://plan-c-transit.vercel.app/#city/queens/train), look across the river [from the Manhattan Bridge](https://plan-c-transit.vercel.app/#city/brooklyn-bridge/train/window) or walk beneath the [Union Square canopy](https://plan-c-transit.vercel.app/#city/union-square). Try **Train**, **Ride along**, **Next train** and the sound control. The simulation uses a regular weekday sample. Lighting is independent.
+- **[Live station](https://plan-c-transit.vercel.app/#now)** uses recent MTA stop reports. Select any of 24 L stops, walk around a mapped entrance and visit the platform. **Ride to 6 Av** plays one train’s predictions when enough recent calls are available.
+- **[How the 3D views work](docs/STATION.md)** explains each clock, keyboard controls, data layers and limits. People, motion, interiors, sound and elevator travel are illustrative. Browsers without WebGL can use the gallery, diagram and reports.
 
 No sign-in is required. The label beside each answer tells you whether the run used a live model, a cached decision, a recorded extraction or local rules. The solver and second search run on the current inputs. Please keep personal information out of the optional note.
 
@@ -63,7 +69,7 @@ The two searches also agree over **16,384 tested states**. These include all loc
 
 The raw-notice development test produced **24/32 exact Gemma matches**, including two timeouts counted as misses, and **17/32** for literal ID matching. These are project labels, with some source overlap with the planner. Independent human review remains open. [Evaluation, failures and review form](docs/EVALUATION.md)
 
-For browser checks, install `npx playwright install --only-shell chromium webkit`. With the app running on port 3217, run `REPLAY_ONLY=true npm run audit:ui` for both scenarios and `npm run audit:station` for the interactive views and simulated feed failures. Results go to `output/audit/` and `output/station-audit/`. The [CI workflow](.github/workflows/ci.yml) tests the production build without deployment secrets.
+For browser checks, install `npx playwright install --only-shell chromium webkit`. With the app running on port 3217, run `REPLAY_ONLY=true npm run audit:ui` for both scenarios and `npm run audit:station` for the interactive views and simulated feed failures. Run `npm run audit:city` for the opening, train cameras, elevator trial, archive and fallback gallery. [More browser checks](docs/SETUP.md#interactive-scene) cover motion and all 24 stations. Results go to `output/`. The [CI workflow](.github/workflows/ci.yml) tests the production build without deployment secrets.
 
 ## Scope and data
 

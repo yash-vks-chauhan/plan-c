@@ -1,6 +1,7 @@
 import { PbfWriter } from 'pbf'
 import { test, expect } from 'vitest'
 import { loadArrivals, parseArrivals } from '../src/arrivals'
+import { departures } from '../src/ticker'
 import { ageStatus, stationNow } from '../src/ticker'
 import { planRide } from '../src/ride'
 import type { Feed } from '../src/contracts'
@@ -100,6 +101,12 @@ test('only usable 6 Av predictions survive, sorted by time, with the latest upda
     timestamp: now,
     fetchedAt: now + 450,
     vehicles: [],
+    line: [
+      { stop: 'L03S', type: 'arrival', at: now + 10000 },
+      { stop: 'L02S', type: 'departure', at: now + 40000 },
+      { stop: 'L02N', type: 'arrival', at: now + 90000 },
+      { stop: 'L02S', type: 'arrival', at: now + 289000 },
+    ],
     trains: [
       { stop: 'L02S', type: 'departure', at: now + 40000 },
       { stop: 'L02N', type: 'arrival', at: now + 90000 },
@@ -107,6 +114,8 @@ test('only usable 6 Av predictions survive, sorted by time, with the latest upda
     ],
   })
   const live = stationNow(fresh, feed, now)
+  expect(departures(fresh, 'L03', now).map((c) => c?.at)).toEqual([undefined, now + 10000])
+  expect(departures(fresh, 'L02', now + 122000)).toEqual([undefined, undefined])
   expect(live.board.map((x) => x?.at)).toEqual([now + 90000, now + 40000])
   expect(live.moment?.at).toBe(now + 90000)
   expect(stationNow(fresh, feed, now + 95000).moment?.at).toBe(now + 90000)

@@ -20,7 +20,14 @@ export type Vehicle = {
   prediction?: Arrival
   calls?: Call[]
 }
-export type Arrivals = { timestamp: number; fetchedAt: number; trains: Arrival[]; vehicles: Vehicle[] }
+export type StationCall = { stop: string; at: number; type: 'arrival' | 'departure' }
+export type Arrivals = {
+  timestamp: number
+  fetchedAt: number
+  trains: Arrival[]
+  vehicles: Vehicle[]
+  line?: StationCall[]
+}
 const platforms = new Set(corridor.stops.flatMap((s) => [s.id + 'N', s.id + 'S']))
 type Stop = { stop: string; skip: number; arrival?: number; departure?: number }
 type Trip = { trip: string; route: string; relationship: number }
@@ -109,6 +116,7 @@ export function parseArrivals(bytes: Uint8Array, fetchedAt: number): Arrivals {
   )
     throw Error('No dated full feed')
   const notices = new Map<string, Arrival>()
+  const line = new Map<string, StationCall>()
   const approach = new Map<string, Call[]>()
   const canceled = new Set<string>()
   const usable = (t: Trip) =>
@@ -137,6 +145,11 @@ export function parseArrivals(bytes: Uint8Array, fetchedAt: number): Arrivals {
           ? row.departure * 1000
           : at
       stops.push({ stop: row.stop, at, leave })
+      line.set(train.trip + '/' + row.stop, {
+        stop: row.stop,
+        at,
+        type: row.arrival == null ? 'departure' : 'arrival',
+      })
       if (row.stop !== 'L02N' && row.stop !== 'L02S') continue
       notices.set(train.trip + '/' + row.stop, {
         stop: row.stop,
@@ -183,6 +196,7 @@ export function parseArrivals(bytes: Uint8Array, fetchedAt: number): Arrivals {
   return {
     timestamp,
     fetchedAt,
+    line: Array.from(line.values()).sort((a, b) => a.at - b.at || a.stop.localeCompare(b.stop)),
     trains: Array.from(notices.values()).sort((a, b) => a.at - b.at),
     vehicles: Array.from(reports.values()).sort(
       (a, b) =>

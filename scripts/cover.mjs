@@ -1,7 +1,7 @@
 // Recompose the real interactive scene into repository and social covers.
 // Run against a local production server, or pass DEMO_URL.
 import { chromium } from 'playwright'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const site = process.env.DEMO_URL || 'http://127.0.0.1:3217'
 const dest = process.env.ART_DIR || 'output/art'
@@ -15,8 +15,33 @@ try {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   })
-  await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 90000 })
-  await page.locator('.immersive-stage:not([data-engine=pending])').waitFor({ timeout: 60000 })
+  const base = site.split('#')[0]
+  await page.goto(base + '#ride', { waitUntil: 'domcontentloaded', timeout: 90000 })
+  await page.locator('[data-engine="webgl"] .world canvas[data-split="row"]').waitFor({ timeout: 60000 })
+  await page.evaluate(() => document.fonts.ready)
+  const mask = await page.addStyleTag({ content: '.shot-labels{visibility:hidden}' })
+  const rect = await page.locator('.premiere .exhibit').boundingBox()
+  for (const [i, suffix] of ['before', 'after'].entries()) {
+    const shot = await page.screenshot({
+      clip: { x: rect.x + i * (rect.width / 2), y: rect.y, width: rect.width / 2, height: rect.height },
+    })
+    const webp = await page.evaluate(async (png) => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + png
+      await image.decode()
+      const c = document.createElement('canvas')
+      c.width = image.naturalWidth
+      c.height = image.naturalHeight
+      c.getContext('2d').drawImage(image, 0, 0)
+      return c.toDataURL('image/webp', 0.86).split(',')[1]
+    }, shot.toString('base64'))
+    await writeFile(dest + '/ride-' + suffix + '.webp', Buffer.from(webp, 'base64'))
+  }
+  await mask.evaluate((node) => node.remove())
+  await page.goto(base + '#challenge', { waitUntil: 'domcontentloaded', timeout: 90000 })
+  await page
+    .locator('.immersive-stage:not(.premiere):not([data-engine=pending])')
+    .waitFor({ timeout: 60000 })
   assert.equal(
     await page.locator('.immersive-stage').getAttribute('data-engine'),
     'webgl',

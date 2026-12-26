@@ -33,6 +33,8 @@ test('shared stops retain every vehicle and its direction without assigning a co
 test('city layers are complete and fit the declared coordinate bounds', () => {
   const data = readFileSync('public/city-v1.bin')
   expect(data.toString('utf8', 0, 4)).toBe('PC01')
+  // The western edge includes Liberty Island. Bounds match the clipping box in scripts/corridor.py.
+  let westernmost = Infinity
   let pos = 4
   function number() {
     const result = data.readInt16LE(pos)
@@ -50,11 +52,13 @@ test('city layers are complete and fit the declared coordinate bounds', () => {
       for (let j = 0; j < n; j++) {
         const x = number(),
           z = number()
-        if (x < -8000 || x > 8280 || z < -9450 || z > 11800) valid = false
+        westernmost = Math.min(westernmost, x)
+        if (x < -9740 || x > 8280 || z < -10100 || z > 11800) valid = false
       }
     }
     expect(valid).toBe(true)
   }
+  expect(westernmost).toBeLessThan(-8470)
   expect(pos).toEqual(data.length)
 })
 test('real-time station motion obeys the selected arrival and never opens a moving train', () => {

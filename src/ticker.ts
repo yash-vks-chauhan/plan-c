@@ -11,6 +11,16 @@ export function ageStatus(timestamp: number | undefined, now: number) {
   if (age > 60000) return 'delayed'
   return 'recent'
 }
+
+/** StopTimeUpdates can be issued without any associated VehiclePosition. */
+export function departures(data: Arrivals | null, id: string, now: number) {
+  const age = ageStatus(data?.timestamp, now)
+  const valid = age === 'recent' || age === 'delayed'
+  const calls = valid ? (data?.line ?? data?.trains ?? []) : []
+  return ['N', 'S'].map((direction) =>
+    calls.find((c) => c.stop === id + direction && c.at >= now - 9500)
+  )
+}
 export function stationNow(trains: Arrivals | null, feed: Feed | null, now: number) {
   const trainAge = ageStatus(trains?.timestamp, now)
   const listAge = ageStatus(feed?.source === 'refresh' ? Date.parse(feed.asOf) : undefined, now)

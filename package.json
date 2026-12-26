@@ -16,7 +16,9 @@
     "benchmark": "tsx scripts/benchmark.ts",
     "audit:ui": "node scripts/audit.mjs",
     "audit:station": "node scripts/station-audit.mjs",
+    "audit:city": "node scripts/city-audit.mjs",
     "city": "uv run scripts/corridor.py",
+    "districts": "uv run scripts/districts.py",
     "data": "uv run scripts/evidence.py",
     "db": "node --env-file=.env.local scripts/database.mjs",
     "test:worker": "node --import tsx --test worker/test.mjs",
@@ -25,6 +27,8 @@
     "refresh": "tsx scripts/refresh.ts",
     "review": "tsx scripts/review.ts",
     "art": "node scripts/cover.mjs",
+    "art:city": "node scripts/posters.mjs",
+    "service": "uv run scripts/service.py",
     "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
@@ -54,6 +58,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
     "tsx": "4.23.16",

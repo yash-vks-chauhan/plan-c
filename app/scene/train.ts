@@ -6,7 +6,20 @@ const alloy = '#a8bcc8',
   charcoal = '#1a283b',
   trim = '#587084'
 const half = 7.27
-function carriage(car: Rig, no: number, doors: { p: Rig; x: number; sign: number }[]) {
+export const subwayCars = {
+  L: ['8 AV', 'BROOKLYN'],
+  '7': ['34 ST', 'FLUSHING'],
+  A: ['207 ST', 'DOWNTOWN'],
+} as const
+type Service = keyof typeof subwayCars
+function carriage(
+  car: Rig,
+  no: number,
+  service: Service,
+  destination: string | undefined,
+  last: boolean,
+  doors: { p: Rig; x: number; sign: number; side: number }[]
+) {
   car.shadow(0, -0.44, 0, 18, 3.6)
   car.box(0, -0.16, 0, 14.5, 0.26, 2.6, iron)
   car.box(0, -0.37, 0, 9.15, 0.35, 1.84, charcoal)
@@ -56,7 +69,7 @@ function carriage(car: Rig, no: number, doors: { p: Rig; x: number; sign: number
       car.box(x, 0.04, s * 1.42, 1.497, 0.07, 0.085, steel)
       for (const k of sides) {
         const door = car.at(x + k * 0.365, 0, s * 1.451)
-        doors.push({ p: door, x: x + k * 0.365, sign: k })
+        doors.push({ p: door, x: x + k * 0.365, sign: k, side: s })
         door.box(0, 1.061, 0, 0.721, 2.057, 0.049, alloy, 'litMetal')
         door.box(0, 1.501, s * 0.032, 0.491, 0.807, 0.037, iron)
         door.box(0, 1.498, s * 0.056, 0.374, 0.695, 0.018, '#9ab8bc', 'flat')
@@ -67,10 +80,46 @@ function carriage(car: Rig, no: number, doors: { p: Rig; x: number; sign: number
       car.pool(x, 0.012, 1.79 * s, 2.27, 1.052, '#cc9543')
     }
   }
+  if (no === 0) {
+    // A second side display is visible from the wheelchair boarding area.
+    for (const s of sides) {
+      car.box(-2.446, 2.271, s * 1.314, 1.611, 0.238, 0.066, coal)
+      car.sign(
+        -2.446,
+        2.27,
+        s * 1.356,
+        1.522,
+        0.228,
+        service + '   ' + (destination ?? subwayCars[service][s === 1 ? 0 : 1]),
+        coal,
+        '#ffd57d',
+        s === 1 ? 0 : Math.PI
+      )
+    }
+  }
   car.sign(-5.84, 2.265, 1.314, 0.739, 0.17, '' + (8360 + no), coal)
-  car.sign(2.414, 2.242, 1.316, 2.09, 0.289, 'L    8 AV', coal, '#ffc045')
+  car.sign(
+    2.414,
+    2.242,
+    1.316,
+    2.09,
+    0.289,
+    service + '    ' + (destination ?? subwayCars[service][0]),
+    coal,
+    '#ffc045'
+  )
   car.sign(-5.84, 2.265, -1.314, 0.739, 0.17, '' + (8360 + no), coal, light, Math.PI)
-  car.sign(2.414, 2.242, -1.316, 2.09, 0.289, 'L  BROOKLYN', coal, '#ffc045', Math.PI)
+  car.sign(
+    2.414,
+    2.242,
+    -1.316,
+    2.09,
+    0.289,
+    service + '  ' + (destination ?? subwayCars[service][1]),
+    coal,
+    '#ffc045',
+    Math.PI
+  )
   for (const s of sides) {
     const x = s * half
     car.box(x, 1.249, 0, 0.088, 2.493, 2.44, alloy, 'litMetal')
@@ -83,8 +132,16 @@ function carriage(car: Rig, no: number, doors: { p: Rig; x: number; sign: number
     car.box(x + s * 0.14, 0.26, 0, 0.106, 0.302, 2.257, '#304762')
     car.box(x + s * 0.14, 0.025, 0, 0.208, 0.14, 2.205, iron)
     car.box(x + s * 0.154, -0.222, 0, 0.38, 0.266, 0.442, coal)
+    if (last && s === -1) {
+      car.sign(x - 0.26, 2.265, 0, 0.589, 0.341, ' ' + service + ' ', coal, light, -rightAngle)
+      for (const k of sides) {
+        car.pole(x - 0.174, 0.703, k * 0.974, 0.335, 0.059, coal, 'lit', 0, rightAngle)
+        car.pole(x - 0.241, 0.703, k * 0.974, 0.202, 0.072, '#ff4742', 'flat', 0, rightAngle)
+        car.flare(x - 0.295, 0.703, k * 0.974, 1.068, 0.943, '#ff3319', -rightAngle)
+      }
+    }
     if (no === 0 && s === 1) {
-      car.sign(x + 0.26, 2.265, 0, 0.589, 0.341, ' L ', coal, light, rightAngle)
+      car.sign(x + 0.26, 2.265, 0, 0.589, 0.341, ' ' + service + ' ', coal, light, rightAngle)
       for (const k of sides) {
         car.pole(x + 0.174, 0.703, k * 0.974, 0.335, 0.059, coal, 'lit', 0, rightAngle)
         car.pole(x + 0.24, 0.703, k * 0.974, 0.202, 0.072, '#fffeeb', 'flat', 0, rightAngle)
@@ -95,17 +152,19 @@ function carriage(car: Rig, no: number, doors: { p: Rig; x: number; sign: number
   }
 }
 
-export function train(level: Rig) {
+export function train(level: Rig, service: Service = 'L', destination?: string, count = 2) {
   const body = level.at(0, 0, -2.94, 0, true)
-  const doors: { p: Rig; x: number; sign: number }[] = []
-  for (let i = 0; i < 2; i++) carriage(body.at(4.8 - 15.06 * i, 0, 0), i, doors)
+  const doors: { p: Rig; x: number; sign: number; side: number }[] = []
+  for (let i = 0; i < count; i++)
+    carriage(body.at(4.8 - 15.06 * i, 0, 0), i, service, destination, i === count - 1, doors)
   // The car comes to a full stop before the doors move. It waits through
   // dwell, then doors close before acceleration. Position is illustrative.
   function place(x: number, opened: number, west = true) {
     body.position.x = x
     body.rotation.y = west ? 0 : Math.PI
     body.position.z = -2.94
-    for (const door of doors) door.p.position.x = door.x + 0.638 * door.sign * opened
+    for (const door of doors)
+      door.p.position.x = door.x + (door.side === (west ? 1 : -1) ? 0.638 * door.sign * opened : 0)
   }
   return function move(motion: ReturnType<typeof trainMotion>) {
     body.visible = !!motion

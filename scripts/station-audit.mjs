@@ -138,7 +138,7 @@ async function suite({ name, engine, width, height, nomodel = false, real = fals
     assert.equal(await station.evaluate((el) => el.scrollTop), 0)
     if (real) await p.setViewportSize({ width, height })
     await shot('direct-link', true)
-    await b('Try the challenge').click()
+    await b('Open dashboard').click()
     await p.waitForURL('**/#challenge')
     await station.waitFor()
     const render = await station.getAttribute('data-engine')

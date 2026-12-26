@@ -8,9 +8,31 @@ The client bundles local fonts, the city data, the procedural Three.js scene and
 
 ## Interactive scene
 
-The included geometry works immediately. Run `npx playwright install --only-shell chromium webkit` and `npm run audit:station` with the server running for reproducible feed and interaction checks. Use `REAL_CHROME=true` to select installed Google Chrome for the desktop 3D pass. `STATION_LIVE=1` checks the app's actual feeds instead of intercepted test responses. The 320-pixel case explicitly disables WebGL. With WebGL2 available, `npm run art` creates cover images from the real model.
+All geometry and fallbacks are included. With the app running on port 3217, install matching browsers using `npx playwright install --only-shell chromium webkit`. On Linux, include `--with-deps` if required.
 
-Optional rebuilds use Python 3.11+ and uv. `npm run city` retrieves and caches the public [GTFS and NYC layers](STATION.md#building-the-city) in `.cache/` and **replaces** the shipped map artifacts. Use `uv run scripts/corridor.py --check` to compare bytes without replacing the artifacts. The first run downloads current sources. Later runs reuse cached inputs unless `--refresh` is passed. New editions may differ or require a new route shape. Review any differences before changing the committed files. Check the dated planning files separately with `npm run check:data`.
+```sh
+REPLAY_ONLY=true npm run audit:ui
+npm run audit:station
+npm run audit:city
+# Optional longer pass on a machine with Google Chrome and WebGL2
+REAL_CHROME=1 ALL_STOPS=1 MOTION_AUDIT=1 npm run audit:city
+```
+
+The default station and city passes intercept train and equipment requests for repeatable checks. `STATION_LIVE=1 npm run audit:station` checks the app's actual feeds. The city suite tests desktop, touch WebKit and a 320-pixel layout with WebGL disabled. `ONLY=gallery` selects just the latter. `REAL_CHROME=1` selects an installed Google Chrome for accelerated desktop scenes. The longer pass opens the district, first entrance and platform at every stop, then checks the opening and handoff in motion.
+
+For updated art, run `REAL_CHROME=1 npm run art` with the app running and inspect the cover and both opening stills in `output/art/` before copying those files to `public/`. `REAL_CHROME=1 npm run art:city` uses esbuild and a local browser page to render 48 WebP files straight to `public/shots/`. Override `SHOT_DIR` to stage the gallery elsewhere. Rendering needs WebGL2. No service key or map subscription is required.
+
+### Optional map and schedule rebuild
+
+Python 3.11+ and uv are needed only to rebuild the [public data extracts](STATION.md#building-the-city). Check the shipped outputs without changing them.
+
+```sh
+npm run city -- --check
+npm run service -- --check
+npm run districts -- --check
+```
+
+The first run downloads current public sources. Later runs reuse cached files in `.cache/` unless `--refresh` is passed. Sources can change. A new GTFS feed may require new shape IDs, and different building or entrance records may change the counts. Omitting `--check` **replaces** the outputs. Rebuild the corridor before the timetable and districts. Review all differences before publishing them. Check the pinned planning inputs separately with `npm run check:data`.
 
 ## Optional database
 

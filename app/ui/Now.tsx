@@ -14,11 +14,15 @@ import type { Arrival, Arrivals } from '../../src/arrivals'
 import type { Feed } from '../../src/contracts'
 import { direction } from '../../src/corridor'
 import { fmtTime, label } from '../../src/engine'
-import { stationNow } from '../../src/ticker'
+import { stationNow, departures } from '../../src/ticker'
 import { liftIds } from '../../src/ride'
 import { urls } from '../../src/sources'
 import { Stage } from './Stage'
 import { LineMap } from './LineMap'
+import { readScene, linkTo, type Scene } from '../../src/explore'
+import { districts } from '../../src/district'
+import { CitySceneLink, StopInfo } from './StopInfo'
+import { Platforms } from './Platforms'
 
 async function read<T>(path: string, s: AbortSignal): Promise<T | null> {
   try {
@@ -34,7 +38,15 @@ function remaining(t: number) {
   if (v < 60) return v + ' sec'
   return Math.floor(v / 60) + 'm ' + String(v % 60).padStart(2, '0') + 's'
 }
-export function Now({ inspect, challenge }: { inspect: (id: number) => void; challenge: () => void }) {
+export function Now({
+  inspect,
+  challenge,
+  path,
+}: {
+  inspect: (id: number) => void
+  challenge: () => void
+  path: string
+}) {
   const [now, setNow] = useState(() => Date.now())
   const [feed, setFeed] = useState<Feed | null>(null)
   const [data, setData] = useState<Arrivals | null>(null)
@@ -45,7 +57,16 @@ export function Now({ inspect, challenge }: { inspect: (id: number) => void; cha
   )
   const [loaded, setLoaded] = useState(false)
   const [stationReady, setStationReady] = useState(false)
-  const [station, setStation] = useState(false)
+  const [site, setSite] = useState<Scene>(() => readScene(path))
+  const [day, setDay] = useState(false)
+  const station = site?.space === 'platform' && site.index === 1
+  function visit(next: Scene) {
+    setSite(next)
+    setPreview(null)
+    setStationReady(false)
+    history.replaceState(history.state, '', linkTo(next))
+  }
+  const openStation = () => visit({ index: 1, space: 'platform', gate: 0 })
   useEffect(() => {
     const abort = new AbortController()
     let fetching = false,
@@ -115,12 +136,16 @@ export function Now({ inspect, challenge }: { inspect: (id: number) => void; cha
     setPreview((p) => (p && !p.target ? { ...p, target: Date.now() + 5950 } : p))
   }
   const take = (train: Arrival, report?: number) => {
-    setStation(true)
+    openStation()
     setPreview({ train, report, target: stationReady ? Date.now() + 5950 : 0 })
     if (window.innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'instant' })
   }
   return (
-    <div className="simulation-page now-page">
+    <div
+      className="simulation-page now-page"
+      data-site={site ? districts[site.index].id : undefined}
+      data-level={site?.space}
+    >
       {station ? (
         <Stage
           schedule={{}}
@@ -135,9 +160,17 @@ export function Now({ inspect, challenge }: { inspect: (id: number) => void; cha
           inspect={inspect}
           line={() => {
             setStationReady(false)
-            setStation(false)
+            visit(null)
             setPreview(null)
           }}
+        />
+      ) : site?.space === 'platform' ? (
+        <Platforms
+          site={site}
+          day={day}
+          setDay={setDay}
+          visit={visit}
+          estimates={departures(data, districts[site.index].id, now)}
         />
       ) : (
         <LineMap
@@ -145,7 +178,11 @@ export function Now({ inspect, challenge }: { inspect: (id: number) => void; cha
           now={now}
           pending={!loaded || checking}
           available={trainAge === 'recent' || trainAge === 'delayed'}
-          openStation={() => setStation(true)}
+          site={site}
+          visit={visit}
+          day={day}
+          setDay={setDay}
+          openStation={openStation}
           arrive={take}
         />
       )}
@@ -170,102 +207,133 @@ export function Now({ inspect, challenge }: { inspect: (id: number) => void; cha
               {checking ? <LoaderCircle className="spin" size={15} /> : <RefreshCw size={14} />}Refresh
             </button>
           </div>
-          <h1>
-            6 Av now<span>.</span>
-          </h1>
-          <p className="brief">
-            L train estimates and elevator listings at 14 St. Checked every 30 seconds.
-          </p>
-          <div className="signal-title">
-            <h2>Next trains</h2>
-            <span>New York time</span>
-          </div>
-          <div className="departure-panel">
-            {board.map((item, i) => (
-              <div key={i} className="departure">
-                <span className="train-glyph">
-                  <TrainFront size={17} />
-                </span>
-                <div>
-                  <b>{i === 0 ? '8 Av bound' : 'Brooklyn bound'}</b>
-                  <small>
-                    {item
-                      ? (item.type === 'departure' ? 'Departs ' : 'Expected ') + fmtTime(item.at)
-                      : loaded
-                        ? 'No estimate'
-                        : 'Checking feed…'}
-                  </small>
-                </div>
-                <strong>{item ? remaining(item.at - now) : '–'}</strong>
-              </div>
-            ))}
-          </div>
-          {data && (
-            <p className="feed-time">
-              Train feed · {fmtTime(data.timestamp)} ET
-              {trainAge === 'expired' || trainAge === 'unknown'
-                ? ' · Too old to show'
-                : ' · ' + vehicles.length + ' train reports'}
-            </p>
-          )}
-          {demo ? (
-            <>
-              <button type="button" className="preview-arrival" onClick={() => setPreview(null)}>
-                <Clock size={16} />
-                End preview · return to now
-              </button>
-              <p className="feed-time">
-                Simulating the {fmtTime(demo.train.at)} {direction(demo.train.stop)} train.
-                {demo.report ? ' Based on the ' + fmtTime(demo.report) + ' report.' : ''}
-              </p>
-            </>
+          {site && site.index !== 1 ? (
+            <StopInfo
+              site={site}
+              visit={visit}
+              data={data}
+              now={now}
+              items={items}
+              loaded={loaded}
+              asOf={feed?.asOf}
+            />
           ) : (
-            next && (
-              <button type="button" className="preview-arrival" onClick={() => take(next)}>
-                <Play size={14} fill="currentColor" />
-                Preview the next arrival <ArrowRight size={15} />
-              </button>
-            )
+            <>
+              <h1>
+                6 Av now<span>.</span>
+              </h1>
+              <p className="brief">
+                L train estimates and elevator listings at 14 St. Checked every 30 seconds.
+              </p>
+              {!site && <CitySceneLink id="line" />}
+              <div className="signal-title">
+                <h2>Next trains</h2>
+                <span>New York time</span>
+              </div>
+              <div className="departure-panel">
+                {board.map((item, i) => (
+                  <div key={i} className="departure">
+                    <span className="train-glyph">
+                      <TrainFront size={17} />
+                    </span>
+                    <div>
+                      <b>{i === 0 ? '8 Av bound' : 'Brooklyn bound'}</b>
+                      <small>
+                        {item
+                          ? (item.type === 'departure' ? 'Departs ' : 'Expected ') + fmtTime(item.at)
+                          : loaded
+                            ? 'No estimate'
+                            : 'Checking feed…'}
+                      </small>
+                    </div>
+                    <strong>{item ? remaining(item.at - now) : '–'}</strong>
+                  </div>
+                ))}
+              </div>
+              {data && (
+                <p className="feed-time">
+                  Train feed · {fmtTime(data.timestamp)} ET
+                  {trainAge === 'expired' || trainAge === 'unknown'
+                    ? ' · Too old to show'
+                    : ' · ' + vehicles.length + ' train reports'}
+                </p>
+              )}
+              {demo ? (
+                <>
+                  <button type="button" className="preview-arrival" onClick={() => setPreview(null)}>
+                    <Clock size={16} />
+                    End preview · return to now
+                  </button>
+                  <p className="feed-time">
+                    Simulating the {fmtTime(demo.train.at)} {direction(demo.train.stop)} train.
+                    {demo.report ? ' Based on the ' + fmtTime(demo.report) + ' report.' : ''}
+                  </p>
+                </>
+              ) : (
+                next && (
+                  <button type="button" className="preview-arrival" onClick={() => take(next)}>
+                    <Play size={14} fill="currentColor" />
+                    Preview the next arrival <ArrowRight size={15} />
+                  </button>
+                )
+              )}
+              <div className="signal-title">
+                <h2>Exit elevators</h2>
+                <span>{items ? snapshot.down.length + ' listed out' : 'Status unknown'}</span>
+              </div>
+              <div className="live-lifts">
+                {liftIds.map((id) => {
+                  const hit = items?.find((q) => q.equipment === label(id))
+                  return (
+                    <button
+                      type="button"
+                      key={id}
+                      onClick={() => inspect(id)}
+                      className={hit ? 'listed-out' : items ? 'unlisted' : 'missing'}
+                    >
+                      <span>
+                        <i />
+                        {label(id)}
+                      </span>
+                      <small>{hit ? 'Listed out' : items ? 'Unlisted' : 'Unknown'}</small>
+                    </button>
+                  )
+                })}
+              </div>
+              {snapshot.down.map((id) => (
+                <p className="feed-failure" key={id}>
+                  <Zap size={14} />
+                  {label(id)} · {items?.find((q) => q.equipment === label(id))?.reason}
+                </p>
+              ))}
+              {feed && <p className="feed-time">Outage list retrieved · {fmtTime(feed.asOf)} ET</p>}
+              {site && site.space !== 'platform' && (
+                <details className="gate-list">
+                  <summary>Complex entrances & exits · {districts[1].gates.length}</summary>
+                  {districts[1].gates.map((g) => (
+                    <button
+                      type="button"
+                      key={g.number}
+                      onClick={() => visit({ index: 1, space: 'street', gate: g.number - 1 })}
+                    >
+                      <span>{g.number}</span>
+                      <b>{g.street}</b>
+                      <small>{g.type}</small>
+                    </button>
+                  ))}
+                </details>
+              )}
+            </>
           )}
-          <div className="signal-title">
-            <h2>Exit elevators</h2>
-            <span>{items ? snapshot.down.length + ' listed out' : 'Status unknown'}</span>
-          </div>
-          <div className="live-lifts">
-            {liftIds.map((id) => {
-              const hit = items?.find((q) => q.equipment === label(id))
-              return (
-                <button
-                  type="button"
-                  key={id}
-                  onClick={() => inspect(id)}
-                  className={hit ? 'listed-out' : items ? 'unlisted' : 'missing'}
-                >
-                  <span>
-                    <i />
-                    {label(id)}
-                  </span>
-                  <small>{hit ? 'Listed out' : items ? 'Unlisted' : 'Unknown'}</small>
-                </button>
-              )
-            })}
-          </div>
-          {snapshot.down.map((id) => (
-            <p className="feed-failure" key={id}>
-              <Zap size={14} />
-              {label(id)} · {items?.find((q) => q.equipment === label(id))?.reason}
-            </p>
-          ))}
-          {feed && <p className="feed-time">Outage list retrieved · {fmtTime(feed.asOf)} ET</p>}
           {late && (
             <p role="status" className="late">
               Feed over one minute old. Information may be delayed.
             </p>
           )}
           <p className="live-note">
-            Markers show reported stops. Train motion and rider paths are simulated. Only current outage
-            records are shown. Unlisted lifts may still be unavailable. Data obtained from MTA and served
-            by Plan C may be delayed or incomplete.{' '}
+            Markers show reported stops. 3D trains, traffic and rider paths are simulated. Only current
+            outage records are shown. Unlisted lifts may still be unavailable. Data obtained from MTA and
+            served by Plan C may be delayed or incomplete.{' '}
             <a href={urls.mta} target="_blank" rel="noreferrer">
               Official status <ArrowUpRight size={13} />
             </a>

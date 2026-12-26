@@ -33,6 +33,7 @@ import {
 } from '../../src/engine'
 import { reviewEdges } from '../../src/knowledge'
 import { urls, assetLink } from '../../src/sources'
+import { livoniaEvidence } from '../../src/livonia'
 import type { Feed } from '../../src/contracts'
 import { SourceLink, duration } from './common'
 const base = optimizeSchedule(initialState('planner'))
@@ -348,6 +349,38 @@ function Sources() {
         <SourceLink url={urls.history}>Transit Lab outages</SourceLink>
         <SourceLink url={urls.archive}>Equipment history</SourceLink>
         <SourceLink url={urls.license}>CC BY 4.0</SourceLink>
+      </div>
+      <h3>Which trains are live?</h3>
+      <p>
+        <a className="text-link" href="#now">
+          Live station
+        </a>{' '}
+        shows recent L stop reports and arrival estimates. The 3D city plays a regular weekday sample
+        from 8 to 9 a.m. in New York. Speeds between stops, boarding, street traffic and lighting are
+        simulated. Historical replays track elevator listings. The trains in those scenes illustrate the
+        station.
+      </p>
+      <div className="source-links">
+        <SourceLink url="https://api.mta.info/">MTA feeds</SourceLink>
+        <SourceLink url="https://github.com/yash-vks-chauhan/plan-c/blob/main/docs/STATION.md#how-the-sample-works">
+          Train sample and map layers
+        </SourceLink>
+      </div>
+      <h3>Livonia Av</h3>
+      <p>
+        <a className="text-link" href="#city/livonia/access">
+          Try closing a lift
+        </a>{' '}
+        to see why both paths depend on EL771. The case study and equipment records disagree about which
+        direction uses the overpass. The trial labels the platforms by location and assumes other links
+        are clear.
+      </p>
+      <div className="source-links">
+        {livoniaEvidence.map((source) => (
+          <SourceLink key={source.href} url={source.href}>
+            {source.label}
+          </SourceLink>
+        ))}
       </div>
       <p className="caption">
         Independent demonstration. No affiliation with or endorsement by the MTA. Source data can be

@@ -110,7 +110,10 @@ async function test(spec) {
   }
   try {
     console.log('Starting', name)
-    const pageResponse = await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 90000 })
+    const pageResponse = await page.goto(site.replace(/\/$/, '') + '/#challenge', {
+      waitUntil: 'domcontentloaded',
+      timeout: 90000,
+    })
     assert.equal(pageResponse.status(), 200)
     await page.locator('html[data-ready="true"]').waitFor()
     await page.locator('.immersive-stage:not([data-engine=pending])').waitFor()

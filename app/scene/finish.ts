@@ -38,8 +38,13 @@ const finish = `
  uniform vec2 size;
  uniform vec2 world;
  uniform float depthSpan;
+ uniform vec2 clipDepth;
  varying vec2 at;
- float depth(vec2 p){return texture2D(depths,p).x;}
+ float depth(vec2 p){
+   float z=texture2D(depths,p).x;
+   if(clipDepth.x==0.) return z;
+   return z*clipDepth.x/(clipDepth.y-z*depthSpan);
+ }
  float occlusion(float z,vec3 N){
    vec2 delta=vec2(.985,.172);
    float result=0.;
@@ -107,8 +112,14 @@ export function post(renderer: T.WebGLRenderer) {
     size: { value: new T.Vector2() },
     world: { value: new T.Vector2() },
     depthSpan: { value: 155 },
+    clipDepth: { value: new T.Vector2() },
   })
-  const render = (scene: T.Scene, camera: T.OrthographicCamera, rect: Viewport) => {
+  const render = (
+    scene: T.Scene,
+    camera: T.OrthographicCamera | T.PerspectiveCamera,
+    rect: Viewport,
+    clip: Viewport = rect
+  ) => {
     const scale = renderer.getPixelRatio()
     const w = Math.max(1, Math.floor(rect.w * scale)),
       x = Math.max(1, Math.floor(rect.h * scale))
@@ -131,12 +142,19 @@ export function post(renderer: T.WebGLRenderer) {
     renderer.setRenderTarget(v)
     renderer.render(blur, camera)
     const u = final.material.uniforms
-    u.world.value.set(camera.right - camera.left, camera.top - camera.bottom)
+    if (camera instanceof T.PerspectiveCamera) {
+      const span = 2 * camera.focus * Math.tan((camera.fov * Math.PI) / 360)
+      u.world.value.set(span * camera.aspect, span)
+      u.clipDepth.value.set(camera.near, camera.far)
+    } else {
+      u.world.value.set(camera.right - camera.left, camera.top - camera.bottom)
+      u.clipDepth.value.set(0, 0)
+    }
     u.depthSpan.value = camera.far - camera.near
     u.size.value.set(w, x)
     renderer.setRenderTarget(null)
     renderer.setViewport(rect.left, rect.bottom, rect.w, rect.h)
-    renderer.setScissor(rect.left, rect.bottom, rect.w, rect.h)
+    renderer.setScissor(clip.left, clip.bottom, clip.w, clip.h)
     renderer.setScissorTest(true)
     renderer.render(final, camera)
     renderer.setScissorTest(false)

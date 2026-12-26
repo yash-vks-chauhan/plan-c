@@ -29,7 +29,7 @@ export function byStop(vehicles: Vehicle[]) {
 }
 export type View = { yaw: number; pitch: number; zoom: number }
 export const initialView: View = { yaw: -0.367, pitch: 0.864, zoom: 1 }
-type Point = { x: number; z: number }
+export type Point = { x: number; z: number }
 export const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 export type Location = ReturnType<typeof locate>
 export function locate(p: Point, view: View) {
@@ -62,13 +62,29 @@ export function extent(w: number, h: number, view: View, stop: number, tracking?
   const v = ((top + bottom) / 2) * (1 - t) + anchor.v * t
   const x = u * Math.cos(view.yaw) + (v * Math.sin(view.yaw)) / Math.sin(view.pitch)
   const z = -u * Math.sin(view.yaw) + (v * Math.cos(view.yaw)) / Math.sin(view.pitch)
+  return viewport(w, h, view, { x, z, scale })
+}
+
+// A shared orthographic inverse keeps pan, cursor zoom, hit testing and
+// screen-space station labels locked to the same geographic point.
+export function viewport(w: number, h: number, view: View, center: Point & { scale: number }) {
+  const { x, z, scale } = center
+  const { u, v } = locate(center, view)
   const point = (a: Location) => ({ x: w / 2 + (a.u - u) * scale, y: h / 2 + (a.v - v) * scale })
   return {
     x,
     z,
     scale,
-    pixels: pts.map(point),
+    pixels: line.map((p) => point(locate(p, view))),
     nodes: stops.map((p) => point(locate(p, view))),
     toScreen: (p: Point) => point(locate(p, view)),
+    toWorld: (sx: number, sy: number) => {
+      const ax = (sx - w * 0.5) / scale,
+        az = (sy - h * 0.5) / (scale * Math.sin(view.pitch))
+      return {
+        x: x + ax * Math.cos(view.yaw) + az * Math.sin(view.yaw),
+        z: z - ax * Math.sin(view.yaw) + az * Math.cos(view.yaw),
+      }
+    },
   }
 }

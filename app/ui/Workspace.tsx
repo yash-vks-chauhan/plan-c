@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { MotionConfig } from 'motion/react'
 import {
   Radio,
@@ -7,6 +8,7 @@ import {
   CircleHelp,
   Clock3,
   FileSearch,
+  Building2,
   History,
   Moon,
   Sun,
@@ -15,8 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { label, cases } from '../../src/engine'
-import { Stage } from './Stage'
+import { label } from '../../src/engine'
 import { reportDate, reportFor } from '../../src/report'
 import type { Analysis } from '../../src/contracts'
 import { clearPast, past, useRun } from './useRun'
@@ -28,13 +29,31 @@ import { Now } from './Now'
 import { Replay } from './Replay'
 import { Evidence } from './Evidence'
 
-const views = ['challenge', 'now', 'planner', 'replay', 'evidence'] as const
+const CityTour = dynamic(() => import('./CityTour').then((m) => m.CityTour), {
+  loading: () => (
+    <div className="nyc-loading" role="status">
+      Opening New York…
+    </div>
+  ),
+})
+const views = ['challenge', 'now', 'planner', 'replay', 'evidence', 'city'] as const
 type Page = (typeof views)[number]
-const names = { ...modes, now: 'Live station', replay: 'Replay', evidence: 'Evidence' }
-const icons = { challenge: Target, now: Radio, planner: Table2, replay: History, evidence: FileSearch }
-type Dialog = 'feature' | 'settings' | 'help' | 'history' | 'report' | number | null
+const names = { ...modes, now: 'Live station', city: '3D city', replay: 'Replay', evidence: 'Evidence' }
+const icons = {
+  challenge: Target,
+  now: Radio,
+  city: Building2,
+  planner: Table2,
+  replay: History,
+  evidence: FileSearch,
+}
+type Dialog = 'settings' | 'help' | 'history' | 'report' | number | null
 export default function Workspace() {
   const [page, setPage] = useState<Page>('challenge')
+  const [scenePath, setScenePath] = useState('')
+  const [revision, bump] = useState(0)
+  const [intro, setIntro] = useState<'home' | 'ride' | null>('home')
+  const [entrance, setEntrance] = useState(false)
   const [dialog, setDialog] = useState<Dialog>(null)
   const [dark, setDark] = useState(true)
   const [notice, setNotice] = useState('')
@@ -43,16 +62,19 @@ export default function Workspace() {
   const current = page === 'planner' ? b : a
   const link = useRef<AbortController | null>(null)
   const close = () => {
-    if (location.hash.startsWith('#run/') || location.hash === '#ride')
-      history.replaceState(null, '', '#' + page)
+    if (location.hash.startsWith('#run/')) history.replaceState(history.state, '', '#' + page)
     setDialog(null)
   }
   const go = (to: Page) => {
     link.current?.abort()
+    if ((to === 'now' || to === 'replay') && page === to) bump((n) => n + 1)
+    setScenePath(to === 'now' || to === 'city' || to === 'replay' ? '#' + to : '')
+    setIntro(null)
+    setEntrance(false)
     setPage(to)
     setDialog(null)
     setNotice('')
-    if (location.hash !== '#' + to) history.pushState(null, '', '#' + to)
+    if (location.hash !== '#' + to) history.pushState(history.state, '', '#' + to)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const open = (value: Analysis, choice = 0, fromURL = false) => {
@@ -69,20 +91,26 @@ export default function Workspace() {
       setNotice('This run uses a different snapshot or could not be verified. Run a new investigation.')
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.ready = 'true'
     setDark(document.documentElement.dataset.theme === 'dark')
     const load = async () => {
       const [view, id, n] = location.hash.slice(1).split('/')
+      if (view === 'replay' || view === 'now' || view === 'city') bump((n) => n + 1)
+      setScenePath(view === 'now' || view === 'city' || view === 'replay' ? location.hash : '')
       link.current?.abort()
       setDialog(null)
+      setEntrance(false)
       setNotice('')
-      if (view === 'ride' && !id) {
+      if (!view || (view === 'ride' && !id)) {
         setPage('challenge')
-        setDialog('feature')
+        setIntro(view ? 'ride' : 'home')
+        window.scrollTo({ top: 0, behavior: 'instant' })
         return
       }
+      setIntro(null)
       if (view === 'run' && id) {
+        setPage('challenge')
         const controller = new AbortController()
         link.current = controller
         setNotice('Loading the saved run…')
@@ -108,8 +136,21 @@ export default function Workspace() {
     }
   }, [])
   useEffect(() => {
-    document.title = 'Plan C · ' + names[page] + ' | NYC elevator maintenance'
-  }, [page])
+    if (!entrance) return
+    document.getElementById('main')?.focus({ preventScroll: true })
+    const timer = window.setTimeout(() => setEntrance(false), 1200)
+    return () => window.clearTimeout(timer)
+  }, [entrance])
+  function enter() {
+    setEntrance(true)
+    setIntro(null)
+    history.replaceState(history.state, '', '#challenge')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  useEffect(() => {
+    document.title =
+      'Plan C · ' + (intro ? 'One rider. Two schedules.' : names[page]) + ' | NYC elevator maintenance'
+  }, [page, intro])
   function theme() {
     const next = !dark
     document.documentElement.dataset.theme = next ? 'dark' : 'light'
@@ -126,143 +167,150 @@ export default function Workspace() {
   }
   return (
     <MotionConfig reducedMotion="user">
-      <a
-        className="skip"
-        href="#main"
-        onClick={(e) => {
-          e.preventDefault()
-          document.getElementById('main')?.focus()
-        }}
+      <div
+        className={
+          intro ? 'watching' : page === 'city' ? 'exploring' : entrance ? 'arriving' : 'workspace'
+        }
       >
-        Skip to content
-      </a>
-      <header className="masthead">
-        <div className="wrap-site nav-row">
-          <a
-            className="brand"
-            href="#challenge"
-            onClick={(e) => {
-              e.preventDefault()
-              go('challenge')
-            }}
-            aria-label="Plan C home"
-          >
-            <img src="/mark.svg" width="35" height="35" alt="" />
-            Plan C
-          </a>
-          <nav aria-label="Workspace">
-            {views.map((v) => {
-              const Icon = icons[v]
-              return (
-                <a
-                  key={v}
-                  className="nav-link"
-                  href={'#' + v}
-                  aria-current={page === v ? 'page' : undefined}
-                  onClick={(e) => {
-                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                      e.preventDefault()
-                      go(v)
-                    }
-                  }}
-                >
-                  <Icon size={17} />
-                  {names[v]}
-                </a>
-              )
-            })}
-          </nav>
-          <div className="nav-tools">
-            <button
-              className="history-link"
-              onClick={() => setDialog('history')}
-              aria-label="Run history"
-              title="Run history"
+        <a
+          className="skip"
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault()
+            document.getElementById('main')?.focus()
+          }}
+        >
+          Skip to content
+        </a>
+        <header className="masthead">
+          <div className="wrap-site nav-row">
+            <a
+              className="brand"
+              href="#challenge"
+              onClick={(e) => {
+                e.preventDefault()
+                go('challenge')
+              }}
+              aria-label="Plan C home"
             >
-              <Clock3 size={17} />
-              <span>Run history</span>
-            </button>
-            <i />
-            <button
-              className="icon-button"
-              aria-label="Help"
-              title="Help"
-              onClick={() => setDialog('help')}
-            >
-              <CircleHelp size={19} />
-            </button>
-            <button
-              className="icon-button"
-              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-              title={dark ? 'Use light theme' : 'Use dark theme'}
-              onClick={theme}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={18} />}
-            </button>
+              <img src="/mark.svg" width="35" height="35" alt="" />
+              Plan C
+            </a>
+            <nav aria-label="Workspace">
+              {views.map((v) => {
+                const Icon = icons[v]
+                return (
+                  <a
+                    key={v}
+                    className="nav-link"
+                    href={'#' + v}
+                    aria-current={page === v ? 'page' : undefined}
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                        e.preventDefault()
+                        go(v)
+                      }
+                    }}
+                  >
+                    <Icon size={17} />
+                    {names[v]}
+                  </a>
+                )
+              })}
+            </nav>
+            <div className="nav-tools">
+              <button
+                className="history-link"
+                onClick={() => setDialog('history')}
+                aria-label="Run history"
+                title="Run history"
+              >
+                <Clock3 size={17} />
+                <span>Run history</span>
+              </button>
+              <i />
+              <button
+                className="icon-button"
+                aria-label="Help"
+                title="Help"
+                onClick={() => setDialog('help')}
+              >
+                <CircleHelp size={19} />
+              </button>
+              <button
+                className="icon-button"
+                aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+                title={dark ? 'Use light theme' : 'Use dark theme'}
+                onClick={theme}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={18} />}
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
-      <main
-        className={page === 'challenge' || page === 'now' ? 'wrap-site theater' : 'wrap-site'}
-        id="main"
-        tabIndex={-1}
-      >
-        {notice && (
-          <div className="notice flex items-center justify-between gap-3" role="status">
-            {notice}
-            <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice('')}>
-              <X size={16} />
-            </button>
+        </header>
+        <main
+          className={
+            page === 'city'
+              ? 'nyc-stage'
+              : page === 'challenge' || page === 'now'
+                ? 'wrap-site theater'
+                : 'wrap-site'
+          }
+          id="main"
+          tabIndex={-1}
+        >
+          {notice && (
+            <div className="notice flex items-center justify-between gap-3" role="status">
+              {notice}
+              <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice('')}>
+                <X size={16} />
+              </button>
+            </div>
+          )}
+          {page === 'challenge' ? (
+            <Challenge
+              {...props}
+              feature={intro ? { auto: intro === 'home', enter, city: () => go('city') } : undefined}
+              planner={() => go('planner')}
+              help={() => setDialog('help')}
+            />
+          ) : page === 'city' ? (
+            <CityTour key={revision + scenePath} path={scenePath} />
+          ) : page === 'now' ? (
+            <Now
+              key={revision + scenePath}
+              path={scenePath}
+              challenge={() => go('challenge')}
+              inspect={props.inspect}
+            />
+          ) : page === 'planner' ? (
+            <Planner {...props} />
+          ) : page === 'replay' ? (
+            <Replay key={revision + scenePath} path={scenePath} />
+          ) : (
+            <Evidence />
+          )}
+        </main>
+        <footer className="wrap-site app-footer">
+          <div>
+            <span>Plan C</span>
+            <b>·</b> NYC · Planning simulation
           </div>
-        )}
-        {dialog === 'feature' ? null : page === 'challenge' ? (
-          <Challenge {...props} planner={() => go('planner')} help={() => setDialog('help')} />
-        ) : page === 'now' ? (
-          <Now challenge={() => go('challenge')} inspect={props.inspect} />
-        ) : page === 'planner' ? (
-          <Planner {...props} />
-        ) : page === 'replay' ? (
-          <Replay />
-        ) : (
-          <Evidence />
-        )}
-      </main>
-      <footer className="wrap-site app-footer">
-        <div>
-          <span>Plan C</span>
-          <b>·</b> NYC · Planning simulation
-        </div>
-        <div className="footer-info">
-          <span>{page === 'now' ? 'Estimates may be delayed' : 'Snapshot · Dec 26, 2026 UTC'}</span>
-          <b>·</b>
-          <a
-            href="#evidence"
-            onClick={(e) => {
-              e.preventDefault()
-              go('evidence')
-            }}
-          >
-            Sources & limits
-          </a>
-        </div>
-      </footer>
-      {dialog === 'feature' && (
-        <Overlay title="Jan 5 · Move EL610 to Jan 6" wide close={close}>
-          <Stage
-            operation
-            feature={close}
-            schedule={{ ...cases.challenge.original, 610: 6 }}
-            comparison={{
-              original: cases.challenge.original,
-              revised: { ...cases.challenge.original, 610: 6 },
-              name: 'Move EL610',
-            }}
-            night={5}
-            faults={[]}
-            inspect={close}
-          />
-        </Overlay>
-      )}
+          <div className="footer-info">
+            <span>{page === 'now' ? 'Estimates may be delayed' : 'Snapshot · Dec 26, 2026 UTC'}</span>
+            <b>·</b>
+            <a
+              href="#evidence"
+              onClick={(e) => {
+                e.preventDefault()
+                go('evidence')
+              }}
+            >
+              Sources & limits
+            </a>
+          </div>
+        </footer>
+      </div>
       {dialog === 'settings' && (
         <Overlay title="Change constraints" subtitle={names[page]} close={close}>
           <Constraints runner={current} done={close} />

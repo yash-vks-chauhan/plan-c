@@ -212,7 +212,7 @@ Generated from both committed npm lockfiles with `node scripts/notices.mjs`. Thi
 | [enhanced-resolve](https://www.npmjs.com/package/enhanced-resolve/v/5.27.3) | 5.27.3 | MIT | App transitive |
 | [error-stack-parser-es](https://www.npmjs.com/package/error-stack-parser-es/v/1.0.5) | 1.0.5 | MIT | Worker transitive |
 | [es-module-lexer](https://www.npmjs.com/package/es-module-lexer/v/2.3.2) | 2.3.2 | MIT | App transitive |
-| [esbuild](https://www.npmjs.com/package/esbuild/v/0.28.2) | 0.28.2 | MIT | App transitive, Worker transitive |
+| [esbuild](https://www.npmjs.com/package/esbuild/v/0.28.2) | 0.28.2 | MIT | App development, Worker transitive |
 | [estree-walker](https://www.npmjs.com/package/estree-walker/v/3.0.3) | 3.0.3 | MIT | App transitive |
 | [expect-type](https://www.npmjs.com/package/expect-type/v/1.4.0) | 1.4.0 | Apache-2.0 | App transitive |
 | [fast-sha256](https://www.npmjs.com/package/fast-sha256/v/1.3.0) | 1.3.0 | Unlicense | App transitive |

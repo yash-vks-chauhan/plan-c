@@ -3,37 +3,6 @@ import { walker } from './people'
 import { fence, slab } from './station'
 import { positions } from '../../src/ride'
 
-function tree(p: Rig, n: number) {
-  const rand = random(n + 129)
-  const greens = ['#146458', '#217868', '#3b9673', '#488552', '#67a368', '#538859']
-  p.shadow(0, 0.017, 0, 3.2, 1.952)
-  p.box(0, 0.039, 0, 0.95, 0.099, 0.82, '#313c43')
-  p.pole(0, 0.955, 0, 0.184, 1.85, '#604139')
-  for (let k = 0; k < 5; k++) {
-    const a = (full * k) / 5
-    p.between([0, 1.37, 0], [0.54 * Math.sin(a), 2.25, 0.54 * Math.cos(a)], 0.102, '#573a33')
-  }
-  for (let j = 0; j < 16; j++) {
-    const a = j * 2.41
-    const r = (1 - j / 18) * 0.677,
-      h = j * 0.081 + 1.916
-    const size = 0.64 + 0.746 * rand()
-    p.piece(
-      'leaf',
-      r * Math.cos(a),
-      h + 0.22 * rand(),
-      r * Math.sin(a),
-      size,
-      size * 0.955,
-      size,
-      greens[Math.floor(rand() * 3 + j / 6)],
-      'lit',
-      rand(),
-      a,
-      rand()
-    )
-  }
-}
 function lamp(p: Rig) {
   p.pole(0, 1.8, 0, 0.076, 3.621, '#314559', 'litMetal')
   p.pole(0, 0.36, 0, 0.145, 0.72, iron)
@@ -46,7 +15,7 @@ function lamp(p: Rig) {
   p.pool(0, -0.126, -1.815, 4.15, 3.682, '#e2a458')
   p.pool(0, 0.015, 0.38, 3.031, 1.89, '#d28d44')
 }
-function tank(g: Rig) {
+export function tank(g: Rig) {
   for (const i of sides)
     for (const j of sides) {
       g.pole(i * 0.523, 0.563, j * 0.493, 0.081, 1.129, iron)
@@ -116,7 +85,7 @@ function block(s: Rig, i: number) {
       s.box(j * wi, 1.924, 0.855, wi, 0.213, 0.069, j % 2 === 0 || i === 3 ? accent : '#ddd3b6')
     }
 }
-function auto(p: Rig, paint: string, cab = false) {
+export function auto(p: Rig, paint: string, cab = false) {
   p.shadow(0, 0.018, 0, 5.46, 2.114)
   p.shadow(0, 0.026, 0, 4.78, 1.706)
   p.box(0, 0.417, 0, 3.929, 0.419, 1.546, paint)
@@ -156,6 +125,7 @@ function auto(p: Rig, paint: string, cab = false) {
   }
 }
 // Clock is in scene seconds. A common lane speed preserves headway.
+export const sidewalkTrees = [-13.671, -6.837, 5.874, 13.407]
 export function street(g: Rig) {
   const width = 29.422
   const floor = slab(g, [positions[611].x, positions[612].x])
@@ -174,7 +144,10 @@ export function street(g: Rig) {
   for (let j = -3; j <= 3; j++) g.box(-2 + j * 0.415, -0.145, -1.324, 0.233, 0.014, 3.193, '#c8c9b1')
   for (const [i, x] of [-11.492, -5.969, -0.221, 5.816, 11.687].entries())
     block(g.at(x, -0.014, -4.142), i)
-  for (const x of [-13.671, -6.837, 5.874, 13.407]) tree(g.at(x, 0.015, 1.112), Math.floor(x * 12))
+  for (const x of sidewalkTrees) {
+    g.box(x, 0.031, 1.112, 0.936, 0.078, 0.82, '#26363a')
+    g.shadow(x, 0.019, 1.112, 2.44, 1.941)
+  }
   for (const x of [-11.916, -3.885, 3.706, 11.964]) lamp(g.at(x, 0, 0.654))
   for (const s of sides) {
     fence(g.at(12.735 * s, 0, 4.399), 3.29, iron)

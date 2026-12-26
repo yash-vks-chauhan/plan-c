@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
+  Clapperboard,
   ChevronRight,
   CircleCheck,
   CircleHelp,
@@ -18,7 +19,7 @@ import {
 import { motion } from 'motion/react'
 import { cases, checkNight, conflicts, label, type Schedule } from '../../src/engine'
 import { type LiftId } from '../../src/ride'
-import { Stage } from './Stage'
+import { Stage, type Premiere } from './Stage'
 import { ReportButton, ResultSummary, RunButton, SettingsButton, Working, settingsCount } from './common'
 import type { Runner } from './useRun'
 
@@ -35,8 +36,9 @@ type Props = {
   inspect: (id: number) => void
   planner: () => void
   help: () => void
+  feature?: Premiere
 }
-export function Challenge({ runner: r, settings, report, inspect, planner, help }: Props) {
+export function Challenge({ runner: r, settings, report, inspect, planner, help, feature }: Props) {
   const [guess, setGuess] = useState<number | null>(null)
   const [night, setNight] = useState(5)
   const [focus, setFocus] = useState<number | null>(null)
@@ -82,35 +84,33 @@ export function Challenge({ runner: r, settings, report, inspect, planner, help 
   return (
     <div className="simulation-page">
       <Stage
-        schedule={preview}
-        night={night}
+        feature={feature}
+        schedule={feature ? c.original : preview}
+        night={feature ? 5 : night}
         nights={c.nights}
         onNight={setNight}
-        faults={r.input.faults}
+        faults={feature ? [] : r.input.faults}
         comparison={
-          r.proposal || picked || frozen
-            ? {
-                original: c.original,
-                revised: r.proposal ?? preview,
-                name: r.proposal ? 'Proposed' : 'Your move',
-              }
-            : undefined
+          feature
+            ? { original: c.original, revised: { ...c.original, 610: 6 }, name: 'Move EL610' }
+            : r.proposal || picked || frozen
+              ? {
+                  original: c.original,
+                  revised: r.proposal ?? preview,
+                  name: r.proposal ? 'Proposed' : 'Your move',
+                }
+              : undefined
         }
-        focus={focus}
+        focus={feature ? null : focus}
         inspect={inspect}
         onFailure={r.loading ? undefined : (id) => toggleOutage(id)}
       />
       <section className="mission" aria-label="Challenge controls">
         <div className="dispatch">
           <div className="mission-strap">
-            <span className="mission-name">
-              <span className="signal-bars">
-                <i />
-                <i />
-                <i />
-              </span>{' '}
-              Night shift
-            </span>
+            <a href="#ride" className="muted-action replay-link">
+              <Clapperboard size={15} /> Replay intro
+            </a>
             <button type="button" className="muted-action" onClick={help}>
               <CircleHelp size={15} />
               How it works

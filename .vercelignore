@@ -1,5 +1,6 @@
 .env*
 .cache/
+.playwright-cli/
 .git/
 .github/
 output/

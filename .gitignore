@@ -18,3 +18,4 @@ output/
 
 .wrangler/
 .dev.vars*
+__pycache__/

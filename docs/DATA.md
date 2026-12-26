@@ -31,6 +31,12 @@ The application’s **Evidence → Source data** view compares refreshed jobs by
 
 [Station and line sources](STATION.md#building-the-city) include the open city layers, MTA path and station coordinates. These files are separate from the five planning inputs in the manifest. The app reads recent train and outage reports on the server only when requested. [Feed selection, clocks and handling of missing data](STATION.md#line-and-station-feeds) explain why the live screen can disagree with a dated plan or replay.
 
+### Timetable and recent observations
+
+The [city simulation](STATION.md#how-the-sample-works) uses [selected trips](../data/service.json) from the regular MTA subway timetable. GTFS version `20261028-fall-2026-pick-with-long-term-supplements`, service `Weekday` and seconds 28,800 through 32,400 define the sample. It repeats. A train approaching a camera is never a measured real-time position. The [district index](../data/districts.json) joins station, entrance and equipment records by identifier. The separate [Livonia experiment](STATION.md#trains-in-the-city) models a shared street lift under hypothetical closures.
+
+Live L reports and elevator listings have separate timestamps. A reported stop can have a relationship such as arriving, stopped or in transit to the stop. A preview uses a future arrival estimate when one exists. The regular timetable never fills an empty live feed. The archive contains equipment listings, so train movements in the replay views are illustrative.
+
 ## Replay method
 
 Transit Lab provides MTA-derived change feeds under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Plan C filters the Parquet records by equipment and time, selects the latest instruction known at the left edge, reconstructs the active listing set by equipment and incident, records each change and renders timestamps in New York time. These are adapted excerpts. Credit goes to Transit Lab and the underlying MTA data. The project is independent of both.

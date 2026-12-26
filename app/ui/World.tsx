@@ -32,10 +32,11 @@ export function World(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const pins = useRef<Partial<Record<LiftId, HTMLButtonElement>>>({})
   const opts = useRef(props)
-  const invalid = useRef<(() => void) | null>(null)
+  const invalid = useRef<((handoff: boolean) => void) | null>(null)
   useLayoutEffect(() => {
+    const handoff = opts.current.frame.departure != null && props.frame.departure == null
     opts.current = props
-    invalid.current?.()
+    invalid.current?.(handoff)
   })
   useEffect(() => {
     const host = root.current!,
@@ -58,7 +59,7 @@ export function World(props: Props) {
       if (!request && !disposed && visible && !document.hidden && player)
         request = requestAnimationFrame(draw)
     }
-    function draw(ms: number) {
+    function draw(ms: number, instant = false) {
       request = 0
       if (!player || disposed || !visible || document.hidden) return
       const p = opts.current
@@ -88,7 +89,7 @@ export function World(props: Props) {
           needsSize = false
         }
         if (moving || !lastFrame) wallTime = Date.now()
-        pending = player.draw({ ...p.frame, wallTime }, clock, Math.max(0.001, elapsed))
+        pending = player.draw({ ...p.frame, wallTime }, clock, Math.max(0.001, elapsed), instant)
         if ((moving || p.playing) && !modal) p.sound?.update(p.frame, clock, wallTime)
         else p.sound?.pause()
         dirty = false
@@ -106,7 +107,16 @@ export function World(props: Props) {
       dirty = true
       raf()
     }
-    invalid.current = change
+    // The intro moves from a screen-wide canvas to a narrower model.
+    // Match the new projection before paint, even when a phone changes aspect.
+    invalid.current = (handoff) => {
+      if (!handoff || !player) return change()
+      size()
+      cancelAnimationFrame(request)
+      dirty = true
+      clock = 14
+      draw(performance.now(), true)
+    }
     const size = () => {
       if (!player || disposed) return
       const width = Math.max(1, el.clientWidth),
@@ -181,7 +191,7 @@ export function World(props: Props) {
       opts.current.hot(null)
     }
     function down(e: PointerEvent) {
-      if (e.button !== 0 || !player) return
+      if (e.button !== 0 || !player || opts.current.frame.departure != null) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       start = opts.current.frame
       sx = e.clientX

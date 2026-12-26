@@ -1,3 +1,4 @@
+import { release } from './release'
 import { post, type Viewport } from './finish'
 import * as T from 'three'
 import { trainMotion, type Estimate } from '../../src/train'
@@ -5,7 +6,8 @@ import { Model, mix } from './model'
 import { rider } from './people'
 import { mezzanine, platform } from './station'
 import { train } from './train'
-import { street } from './street'
+import { street, sidewalkTrees } from './street'
+import { grove } from './grove'
 import { elevator, wayfinding } from './lifts'
 import {
   ease,
@@ -31,6 +33,7 @@ export type Frame = {
   seconds: number | null
   follow: boolean
   reduced: boolean
+  departure?: number | null
   eta?: Estimate | null
   wallTime?: number
   comparison?: { view: StationView; travel: Ride }
@@ -58,15 +61,18 @@ function frameCamera(f: Frame, aspect: number, time: number) {
   let span = wide ? Math.max(23.32, 34.18 / aspect) : Math.max(10.35, 32.5 / aspect)
   if (f.travel && f.seconds !== null && f.follow) {
     const ride = f.travel,
-      t = f.seconds
+      t = Math.min(f.seconds, ride.duration)
     const pt = sampleRide(ride, t)
     const pan = ease(t, 0, 3.2) - ease(t, 6.1, 10.7) + ease(t, 10.8, 13.35) - ease(t, 14.5, 18)
-    yaw = f.rotation + ride.side * (0.51 * pan - 0.29)
+    // Leave the rider on the near third and the chosen elevator on
+    // the far third, even in a narrow split. Then tighten on the rider.
+    const establish = 1 - ease(t, 1.56, 4.47)
+    yaw = f.rotation + ride.side * (0.51 * pan - 0.29 + 0.145 * establish)
     pitch = 0.182 + f.tilt + 0.054 * Math.cos(t * 0.48)
-    x = pt.x + ride.side * 0.48 * (t < 6 ? 1 : 1 - ease(t, 6, 8.1))
+    x = pt.x + ride.side * (0.48 * (1 - ease(t, 6, 8.1)) + 2.015 * establish)
     y = pt.y + 1.29
     z = pt.z - 0.54
-    span = Math.max(5.368, 8.311 / aspect) + 0.851 * Math.cos(t * 0.477)
+    span = Math.max(5.368, (8.311 + 0.608 * establish) / aspect) + 0.851 * Math.cos(t * 0.477)
     cut = pt.y + 4.45
   }
   return {
@@ -115,6 +121,18 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
   const car = liftIds.map((id) => elevator(station, id))
   const way = wayfinding(station)
   const person = rider(station)
+  const trees = grove('leaf', sidewalkTrees.length, true)
+  trees.plant(
+    sidewalkTrees.map((x, i) => ({
+      x,
+      y: rise * 2 + 0.052,
+      z: 1.112,
+      seed: 41 * i + 3,
+      h: 4.27 + 0.36 * Math.sin(x),
+      r: 1.398,
+    }))
+  )
+  scene.add(trees.mesh)
   kit.mount(scene)
   const box = liftIds.map((id) => {
     const { x, floor } = positions[id]
@@ -133,6 +151,8 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     canPick = false
   const primary = { ...initial },
     alternate = { ...initial }
+  type Shot = typeof primary
+  let frozen: { left: Shot; right: Shot } | null = null
   function resize(w: number, h: number, ratio: number) {
     width = Math.max(1, w)
     height = Math.max(1, h)
@@ -160,10 +180,11 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     delta: number,
     instant: boolean,
     rect: Viewport,
-    last: typeof primary
+    last: typeof primary,
+    wipe?: { pose: Shot; clip: Viewport; centerX: number; centerY: number }
   ) {
     const aspect = rect.w / rect.h
-    const target = frameCamera(f, aspect, time)
+    const target = wipe?.pose ?? frameCamera(f, aspect, time)
     const weight =
       first || f.reduced || instant
         ? 1
@@ -179,6 +200,14 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     camera.bottom = -span / 2
     camera.left = (-span * aspect) / 2
     camera.right = (span * aspect) / 2
+    if (wipe) {
+      const ox = (0.5 - wipe.centerX) * span * aspect,
+        oy = (0.5 - wipe.centerY) * span
+      camera.left += ox
+      camera.right += ox
+      camera.top += oy
+      camera.bottom += oy
+    }
     camera.position.set(
       x + 61 * Math.sin(yaw) * Math.cos(pitch),
       y + 61 * Math.sin(pitch),
@@ -190,6 +219,7 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     const ride = f.travel
     const sec = f.seconds
     const sceneTime = sec ?? time
+    trees.breeze(f.reduced ? 0 : sceneTime, 0.47, 0.19)
     rail(trainMotion(time, sec, f.eta, f.wallTime ?? Date.now()))
     traffic(sceneTime)
     way(f.view, sceneTime, ride)
@@ -215,7 +245,7 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     }
     frontRail.visible = !(f.travel && f.follow)
     kit.write()
-    finish.render(scene, camera, rect)
+    finish.render(scene, camera, rect, wipe?.clip)
     return unsettled
   }
   function draw(f: Frame, time: number, delta: number, instant = false) {
@@ -237,11 +267,61 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
         b.left = width - b.w
       }
       canvas.dataset.split = stack ? 'stack' : 'row'
-      const left = { ...f, ...f.comparison, seconds: Math.min(f.seconds, f.comparison.travel.duration) }
-      const right = { ...f, seconds: Math.min(f.seconds, f.travel.duration) }
-      pending = pass(left, time, delta, instant, a, alternate)
-      pending = pass(right, time, delta, instant, b, primary) || pending
+      // A blocked route stops its rider and follow camera. Both views
+      // still share the train departure, pedestrian and lighting clocks.
+      const left = { ...f, ...f.comparison }
+      const right = f
+      if (f.departure != null && !f.reduced) {
+        // A continuous handoff. Both passes use one full-size postprocess
+        // target while scissoring, so the moving seam never reallocates it.
+        frozen ??= { left: { ...alternate }, right: { ...primary } }
+        const t = Math.min(1, Math.max(0, (performance.now() - f.departure) / 1040))
+        const open = ease(t, 0, 0.57)
+        const turn = ease(t, 0.12, 1)
+        const part = Math.round((stack ? height : width) * 0.5 * (1 - open))
+        if (part > 0) {
+          if (stack) {
+            a.h = part
+            a.bottom = height - part
+          } else a.w = part
+          pass(left, time, delta, true, full, alternate, {
+            pose: { ...frozen.left, span: frozen.left.span * (stack ? 2 : 1) },
+            clip: a,
+            centerX: stack ? 0.5 : 0.25 - open * 0.31,
+            centerY: stack ? 0.75 + open * 0.31 : 0.5,
+          })
+        }
+        if (stack) b.h = height - part
+        else {
+          b.left = part
+          b.w = width - part
+        }
+        const from = frozen.right
+        const to = frameCamera(
+          { ...right, travel: null, seconds: null, rotation: 0, tilt: 0, zoom: 1 },
+          width / height,
+          time
+        )
+        const pose = { ...to }
+        for (const key of Object.keys(to) as (keyof Shot)[]) pose[key] = mix(from[key], to[key], turn)
+        pose.span = mix(from.span * (stack ? 2 : 1), to.span, turn)
+        pose.yaw += 0.16 * Math.sin(Math.PI * turn)
+        pose.pitch += 0.065 * Math.sin(Math.PI * turn)
+        pose.cut = mix(from.cut, to.cut, ease(t, 0.31, 0.95))
+        pass(right, time, delta, true, full, primary, {
+          pose,
+          clip: b,
+          centerX: stack ? 0.5 : 0.75 - 0.25 * open,
+          centerY: stack ? 0.25 + 0.25 * open : 0.5,
+        })
+        pending = t < 1
+      } else {
+        frozen = null
+        pending = pass(left, time, delta, instant, a, alternate)
+        pending = pass(right, time, delta, instant, b, primary) || pending
+      }
     } else {
+      frozen = null
       if (canvas.dataset.split) delete canvas.dataset.split
       pending = pass(f, time, delta, instant, full, primary)
     }
@@ -249,10 +329,11 @@ export function buildStation(canvas: HTMLCanvasElement, ctx: WebGL2RenderingCont
     return pending
   }
   function dispose() {
+    trees.dispose()
     finish.dispose()
     kit.dispose()
     scene.clear()
-    engine.dispose()
+    release(engine)
   }
   return {
     resize,

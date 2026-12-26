@@ -28,7 +28,7 @@ GTFS = "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip"
 WITHIN = "within_box(the_geom,40.786,-74.04,40.588,-73.845)"
 ORIGIN = [-73.944, 40.698]
 SCALE = [84335, -111100]
-BOUNDS = box(-8000, -9450, 8280, 11800)
+BOUNDS = box(-9740, -10100, 8280, 11800)
 SHAPE_ID = "L..S21R"
 
 

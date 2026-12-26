@@ -32,7 +32,7 @@ export function fence(g: Rig, length: number, tint = steel) {
   for (let i = 0; i < pieces * 4; i++)
     g.box(length * ((i + 0.5) / (pieces * 4) - 0.5), 0.535, 0, 0.022, 0.735, 0.024, tint)
 }
-function bench(g: Rig) {
+export function bench(g: Rig) {
   g.shadow(0, 0.018, 0, 3.44, 1.26)
   for (const z of [-0.175, 0, 0.175]) g.box(0, 0.454, z, 2.655, 0.086, 0.154, '#be7040')
   for (const h of [0.68, 0.88]) g.box(0, h, -0.258, 2.66, 0.158, 0.074, '#d18749', 'lit', -0.12)
@@ -43,13 +43,13 @@ function bench(g: Rig) {
     g.box(x, 0.697, 0, 0.086, 0.064, 0.494, iron)
   }
 }
-function lightBar(g: Rig, x: number, z: number, y: number, w: number, tone = light) {
+export function lightBar(g: Rig, x: number, z: number, y: number, w: number, tone = light) {
   g.box(x, y, z, w, 0.16, 0.293, iron)
   g.box(x, y - 0.1, z, w - 0.085, 0.064, 0.212, tone, 'flat')
   g.flare(x, y - 0.124, z + 0.053, w * 1.54, 0.53, tone)
   g.pool(x, 0.018, z, w * 1.7, 4.1, tone === light ? '#896132' : '#347089')
 }
-function wires(g: Rig, w: number, x: number, y: number, z: number) {
+export function wires(g: Rig, w: number, x: number, y: number, z: number) {
   for (let n = 0; n < 3; n++) {
     g.pole(x, y - n * 0.102, z, 0.074, w, n === 1 ? '#c27537' : steel, 'litMetal', 0, rightAngle)
   }

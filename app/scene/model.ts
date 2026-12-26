@@ -40,8 +40,7 @@ const upright = new T.Vector3(0, 1, 0)
 const zero = new T.Matrix4().makeScale(0, 0, 0)
 const tileWidth = 384,
   tileHeight = 96,
-  cols = 4,
-  rows = 24
+  cols = 4
 const colorSamples = new Map<string, T.Color>()
 const shade = (s: string) => {
   if (!colorSamples.has(s)) colorSamples.set(s, new T.Color(s))
@@ -90,7 +89,7 @@ function gradient() {
   ctx.fillRect(0, 0, 128, 128)
   return new T.CanvasTexture(canvas)
 }
-function atlas() {
+function atlas(rows = 24) {
   const canvas = document.createElement('canvas')
   canvas.width = cols * tileWidth
   canvas.height = rows * tileHeight
@@ -113,7 +112,15 @@ function atlas() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = 'bold 69px Arial, sans-serif'
-    ctx.fillText(text, x + tileWidth / 2, y + tileHeight * 0.55, tileWidth - 30)
+    // Route bullets occupy square panels in a 4:1 tile. Compensate for
+    // the horizontal squeeze when mapping a single glyph back to the disk.
+    if (text.trim().length === 1) {
+      ctx.save()
+      ctx.translate(x + tileWidth / 2, y + tileHeight * 0.53)
+      ctx.scale(tileWidth / tileHeight, 1)
+      ctx.fillText(text.trim(), 0, 0, tileHeight - 12)
+      ctx.restore()
+    } else ctx.fillText(text, x + tileWidth / 2, y + tileHeight * 0.55, tileWidth - 30)
     const cell: Tile = [
       (x + 3) / canvas.width,
       1 - (y + tileHeight - 3) / canvas.height,
@@ -272,11 +279,12 @@ export class Model {
   rigs: Rig[] = []
   groups = new Map<string, Grouping>()
   root = new Rig(this, null)
-  sheet = atlas()
+  sheet: ReturnType<typeof atlas>
   falloff = gradient()
   materials: Record<Material, T.Material>
   mat = new T.Matrix4()
-  constructor() {
+  constructor(signRows = 24) {
+    this.sheet = atlas(signRows)
     const text = new T.MeshBasicMaterial({ map: this.sheet.tex })
     text.onBeforeCompile = (s) => {
       s.vertexShader =
@@ -318,7 +326,7 @@ export class Model {
     }
     set.pieces.push(p)
   }
-  mount(scene: T.Scene) {
+  mount(scene: T.Object3D, cast = false) {
     for (const set of this.groups.values()) {
       const geo = geometry(set.shape)
       const parts = set.pieces
@@ -332,6 +340,7 @@ export class Model {
         )
       }
       const mesh = new T.InstancedMesh(geo, this.materials[set.material], parts.length)
+      if (cast && !mesh.material.transparent) mesh.layers.enable(1)
       set.batch = mesh
       mesh.frustumCulled = false
       mesh.name = set.shape + '-' + set.material
