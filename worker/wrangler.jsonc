@@ -1,0 +1,9 @@
+{
+ "name":"plan-c-inference",
+ "main":"index.mjs",
+ "compatibility_date":"2026-12-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "ai":{"binding":"AI"},
+ "observability":{"enabled":false}
+}

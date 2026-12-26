@@ -1,0 +1,651 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "at": "2026-12-26T06:16:40.248Z",
+  "total": 32,
+  "exact": 24,
+  "baselineExact": 17,
+  "rows": [
+    {
+      "id": 1,
+      "asset": "EL609",
+      "origin": "L platform",
+      "goal": "exit the station",
+      "expected": [
+        "EL610",
+        "EL612"
+      ],
+      "baseline": [
+        "EL612",
+        "EL610"
+      ],
+      "predicted": [
+        "EL610",
+        "EL612"
+      ],
+      "elapsedMs": 2977,
+      "usage": {
+        "input": 457,
+        "output": 16
+      }
+    },
+    {
+      "id": 2,
+      "asset": "EL610",
+      "origin": "L platform",
+      "goal": "exit the station",
+      "expected": [
+        "EL609",
+        "EL611"
+      ],
+      "baseline": [
+        "EL609",
+        "EL611",
+        "EL612"
+      ],
+      "predicted": [
+        "EL609",
+        "EL611"
+      ],
+      "elapsedMs": 1381,
+      "usage": {
+        "input": 448,
+        "output": 16
+      }
+    },
+    {
+      "id": 3,
+      "asset": "EL612",
+      "origin": "lower mezzanine",
+      "goal": "exit through the L platform, following the first option",
+      "expected": [
+        "EL610",
+        "EL609",
+        "EL611"
+      ],
+      "baseline": [
+        "EL610",
+        "EL609",
+        "EL611",
+        "EL615"
+      ],
+      "predicted": [
+        "EL610",
+        "EL609",
+        "EL611"
+      ],
+      "elapsedMs": 1299,
+      "usage": {
+        "input": 567,
+        "output": 22
+      }
+    },
+    {
+      "id": 4,
+      "asset": "EL612",
+      "origin": "lower mezzanine",
+      "goal": "exit via the named passageway alternative",
+      "expected": [
+        "EL615"
+      ],
+      "baseline": [
+        "EL610",
+        "EL609",
+        "EL611",
+        "EL615"
+      ],
+      "predicted": [
+        "EL615"
+      ],
+      "elapsedMs": 1264,
+      "usage": {
+        "input": 563,
+        "output": 10
+      }
+    },
+    {
+      "id": 5,
+      "asset": "EL611",
+      "origin": "L lower mezzanine",
+      "goal": "exit using the L platform",
+      "expected": [
+        "EL609",
+        "EL610",
+        "EL612"
+      ],
+      "baseline": [
+        "EL612",
+        "EL609",
+        "EL610"
+      ],
+      "predicted": [
+        "EL609",
+        "EL610",
+        "EL612"
+      ],
+      "elapsedMs": 1470,
+      "usage": {
+        "input": 581,
+        "output": 22
+      }
+    },
+    {
+      "id": 6,
+      "asset": "EL615",
+      "origin": "street",
+      "goal": "re-enter at 6 Av",
+      "expected": [
+        "EL612"
+      ],
+      "baseline": [
+        "EL612"
+      ],
+      "predicted": [
+        "EL612"
+      ],
+      "elapsedMs": 1759,
+      "usage": {
+        "input": 443,
+        "output": 10
+      }
+    },
+    {
+      "id": 7,
+      "asset": "EL615",
+      "origin": "mezzanine",
+      "goal": "exit to street",
+      "expected": [
+        "EL612"
+      ],
+      "baseline": [
+        "EL612"
+      ],
+      "predicted": [
+        "EL612"
+      ],
+      "elapsedMs": 1010,
+      "usage": {
+        "input": 441,
+        "output": 10
+      }
+    },
+    {
+      "id": 8,
+      "asset": "EL611",
+      "origin": "street",
+      "goal": "enter for L service",
+      "expected": [
+        "EL612"
+      ],
+      "baseline": [
+        "EL612",
+        "EL609",
+        "EL610"
+      ],
+      "predicted": [
+        "EL612"
+      ],
+      "elapsedMs": 898,
+      "usage": {
+        "input": 579,
+        "output": 10
+      }
+    },
+    {
+      "id": 9,
+      "asset": "EL612",
+      "origin": "street",
+      "goal": "enter for L service",
+      "expected": [
+        "EL611"
+      ],
+      "baseline": [
+        "EL610",
+        "EL609",
+        "EL611",
+        "EL615"
+      ],
+      "predicted": [
+        "EL611"
+      ],
+      "elapsedMs": 1144,
+      "usage": {
+        "input": 559,
+        "output": 10
+      }
+    },
+    {
+      "id": 10,
+      "asset": "EL616",
+      "origin": "mezzanine",
+      "goal": "reach the opposite-direction train using the station lift",
+      "expected": [
+        "EL617"
+      ],
+      "baseline": [],
+      "predicted": [
+        "EL617"
+      ],
+      "elapsedMs": 1083,
+      "usage": {
+        "input": 437,
+        "output": 10
+      }
+    },
+    {
+      "id": 11,
+      "asset": "EL617",
+      "origin": "mezzanine",
+      "goal": "reach the opposite-direction train using the station lift",
+      "expected": [
+        "EL616"
+      ],
+      "baseline": [],
+      "predicted": [
+        "EL617"
+      ],
+      "elapsedMs": 833,
+      "usage": {
+        "input": 443,
+        "output": 10
+      }
+    },
+    {
+      "id": 12,
+      "asset": "EL231X",
+      "origin": "street",
+      "goal": "enter at an alternate corner",
+      "expected": [
+        "EL619"
+      ],
+      "baseline": [
+        "EL619"
+      ],
+      "predicted": [
+        "EL619"
+      ],
+      "elapsedMs": 1205,
+      "usage": {
+        "input": 274,
+        "output": 10
+      }
+    },
+    {
+      "id": 13,
+      "asset": "EL231X",
+      "origin": "mezzanine",
+      "goal": "exit to street",
+      "expected": [
+        "EL619"
+      ],
+      "baseline": [
+        "EL619"
+      ],
+      "predicted": [
+        "EL619"
+      ],
+      "elapsedMs": 1513,
+      "usage": {
+        "input": 274,
+        "output": 10
+      }
+    },
+    {
+      "id": 14,
+      "asset": "EL619",
+      "origin": "street",
+      "goal": "enter at an alternate corner",
+      "expected": [
+        "EL231X"
+      ],
+      "baseline": [],
+      "predicted": [
+        "EL231X"
+      ],
+      "elapsedMs": 1426,
+      "usage": {
+        "input": 278,
+        "output": 11
+      }
+    },
+    {
+      "id": 15,
+      "asset": "EL619",
+      "origin": "mezzanine",
+      "goal": "exit to street",
+      "expected": [
+        "EL231X"
+      ],
+      "baseline": [],
+      "predicted": [
+        "EL231X"
+      ],
+      "elapsedMs": 1332,
+      "usage": {
+        "input": 278,
+        "output": 11
+      }
+    },
+    {
+      "id": 16,
+      "asset": "EL517",
+      "origin": "mezzanine",
+      "goal": "take the opposite train",
+      "expected": [
+        "EL518"
+      ],
+      "baseline": [
+        "EL518"
+      ],
+      "predicted": [
+        "EL518"
+      ],
+      "elapsedMs": 1230,
+      "usage": {
+        "input": 316,
+        "output": 10
+      }
+    },
+    {
+      "id": 17,
+      "asset": "EL518",
+      "origin": "mezzanine",
+      "goal": "take the opposite train",
+      "expected": [
+        "EL517"
+      ],
+      "baseline": [
+        "EL517"
+      ],
+      "predicted": [
+        "EL517"
+      ],
+      "elapsedMs": 1234,
+      "usage": {
+        "input": 315,
+        "output": 10
+      }
+    },
+    {
+      "id": 18,
+      "asset": "EL781",
+      "origin": "mezzanine",
+      "goal": "take Court Sq-bound train",
+      "expected": [
+        "EL780"
+      ],
+      "baseline": [
+        "EL780"
+      ],
+      "predicted": [
+        "EL780",
+        "EL781"
+      ],
+      "elapsedMs": 1127,
+      "usage": {
+        "input": 301,
+        "output": 16
+      }
+    },
+    {
+      "id": 19,
+      "asset": "EL780",
+      "origin": "mezzanine",
+      "goal": "exit to street before taking a bus",
+      "expected": [
+        "EL779"
+      ],
+      "baseline": [
+        "EL779",
+        "EL763"
+      ],
+      "predicted": null,
+      "elapsedMs": 16171,
+      "usage": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    {
+      "id": 20,
+      "asset": "EL785",
+      "origin": "street",
+      "goal": "board the opposite train before transferring",
+      "expected": [
+        "EL786"
+      ],
+      "baseline": [
+        "EL786"
+      ],
+      "predicted": [
+        "EL786"
+      ],
+      "elapsedMs": 2385,
+      "usage": {
+        "input": 365,
+        "output": 10
+      }
+    },
+    {
+      "id": 21,
+      "asset": "EL786",
+      "origin": "street",
+      "goal": "board the opposite train before transferring",
+      "expected": [
+        "EL785"
+      ],
+      "baseline": [
+        "EL785"
+      ],
+      "predicted": [
+        "EL785"
+      ],
+      "elapsedMs": 3432,
+      "usage": {
+        "input": 384,
+        "output": 10
+      }
+    },
+    {
+      "id": 22,
+      "asset": "EL480",
+      "origin": "mezzanine",
+      "goal": "board Far Rockaway service",
+      "expected": [
+        "EL481"
+      ],
+      "baseline": [
+        "EL481"
+      ],
+      "predicted": [
+        "EL481"
+      ],
+      "elapsedMs": 3847,
+      "usage": {
+        "input": 560,
+        "output": 10
+      }
+    },
+    {
+      "id": 23,
+      "asset": "EL481",
+      "origin": "mezzanine",
+      "goal": "exit before the bus",
+      "expected": [
+        "EL480"
+      ],
+      "baseline": [
+        "EL480"
+      ],
+      "predicted": null,
+      "elapsedMs": 16228,
+      "usage": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    {
+      "id": 24,
+      "asset": "EL752",
+      "origin": "street",
+      "goal": "reach the other platform",
+      "expected": [
+        "EL753"
+      ],
+      "baseline": [
+        "EL753"
+      ],
+      "predicted": [
+        "EL753"
+      ],
+      "elapsedMs": 3423,
+      "usage": {
+        "input": 289,
+        "output": 10
+      }
+    },
+    {
+      "id": 25,
+      "asset": "EL753",
+      "origin": "street",
+      "goal": "reach the other platform",
+      "expected": [
+        "EL752"
+      ],
+      "baseline": [
+        "EL752"
+      ],
+      "predicted": [
+        "EL752"
+      ],
+      "elapsedMs": 2540,
+      "usage": {
+        "input": 287,
+        "output": 10
+      }
+    },
+    {
+      "id": 26,
+      "asset": "EL317",
+      "origin": "street",
+      "goal": "enter the other entrance",
+      "expected": [
+        "EL773"
+      ],
+      "baseline": [
+        "EL773"
+      ],
+      "predicted": [
+        "EL317"
+      ],
+      "elapsedMs": 1869,
+      "usage": {
+        "input": 307,
+        "output": 10
+      }
+    },
+    {
+      "id": 27,
+      "asset": "EL773",
+      "origin": "street",
+      "goal": "enter the other entrance",
+      "expected": [
+        "EL317"
+      ],
+      "baseline": [
+        "EL317"
+      ],
+      "predicted": [
+        "EL317"
+      ],
+      "elapsedMs": 1545,
+      "usage": {
+        "input": 342,
+        "output": 10
+      }
+    },
+    {
+      "id": 28,
+      "asset": "EL617",
+      "origin": "platform",
+      "goal": "identify a local replacement lift on the starting platform",
+      "expected": [],
+      "baseline": [],
+      "predicted": [],
+      "elapsedMs": 1064,
+      "usage": {
+        "input": 439,
+        "output": 6
+      }
+    },
+    {
+      "id": 29,
+      "asset": "EL481",
+      "origin": "street",
+      "goal": "identify the named alternative for this starting level",
+      "expected": [],
+      "baseline": [
+        "EL480"
+      ],
+      "predicted": [
+        "EL480"
+      ],
+      "elapsedMs": 3833,
+      "usage": {
+        "input": 268,
+        "output": 10
+      }
+    },
+    {
+      "id": 30,
+      "asset": "EL781",
+      "origin": "platform",
+      "goal": "name the exact lift at 7 Av station",
+      "expected": [],
+      "baseline": [
+        "EL780"
+      ],
+      "predicted": [
+        "EL781"
+      ],
+      "elapsedMs": 1265,
+      "usage": {
+        "input": 302,
+        "output": 10
+      }
+    },
+    {
+      "id": 31,
+      "asset": "EL611",
+      "origin": "roof",
+      "goal": "get to platform from a roof entrance",
+      "expected": [],
+      "baseline": [
+        "EL612",
+        "EL609",
+        "EL610"
+      ],
+      "predicted": [
+        "EL611"
+      ],
+      "elapsedMs": 1598,
+      "usage": {
+        "input": 581,
+        "output": 10
+      }
+    },
+    {
+      "id": 32,
+      "asset": "EL619",
+      "origin": "platform",
+      "goal": "find an alternative for this starting level",
+      "expected": [],
+      "baseline": [],
+      "predicted": [],
+      "elapsedMs": 1454,
+      "usage": {
+        "input": 280,
+        "output": 6
+      }
+    }
+  ]
+}

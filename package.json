@@ -12,13 +12,15 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --maxWorkers 2",
-    "check": "npm run typecheck && npm test && npm run test:worker",
+    "check": "npm run typecheck && npm test && npm run test:worker && npm run check:data",
     "benchmark": "tsx scripts/benchmark.ts",
     "audit:ui": "node scripts/audit.mjs",
     "data": "uv run scripts/evidence.py",
     "db": "node --env-file=.env.local scripts/database.mjs",
     "test:worker": "node --import tsx --test worker/test.mjs",
-    "stress": "tsx scripts/stress.ts"
+    "stress": "tsx scripts/stress.ts",
+    "check:data": "tsx scripts/check-data.ts",
+    "refresh": "tsx scripts/refresh.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

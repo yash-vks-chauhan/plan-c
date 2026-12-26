@@ -1,0 +1,98 @@
+[
+  {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "at": "2026-12-26T06:18:59.780Z",
+    "snapshot": "nyc-2026-12-26.1",
+    "mode": "challenge",
+    "meter": {
+      "input": 490,
+      "output": 58
+    },
+    "events": [
+      {
+        "decision": {
+          "action": "resolve",
+          "inspect": [],
+          "dependencies": [
+            {
+              "source": "EL609",
+              "via": [
+                "EL610",
+                "EL612"
+              ]
+            },
+            {
+              "source": "EL610",
+              "via": [
+                "EL609",
+                "EL611"
+              ]
+            }
+          ],
+          "extraLocks": []
+        },
+        "ms": 4606.5
+      }
+    ]
+  },
+  {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "at": "2026-12-26T06:22:20.434Z",
+    "snapshot": "nyc-2026-12-26.1",
+    "mode": "planner",
+    "meter": {
+      "input": 1000,
+      "output": 98
+    },
+    "events": [
+      {
+        "decision": {
+          "action": "resolve",
+          "inspect": [],
+          "dependencies": [
+            {
+              "source": "EL609",
+              "via": [
+                "EL610",
+                "EL612"
+              ]
+            },
+            {
+              "source": "EL610",
+              "via": [
+                "EL609",
+                "EL611"
+              ]
+            },
+            {
+              "source": "EL612",
+              "via": [
+                "EL615"
+              ]
+            },
+            {
+              "source": "EL615",
+              "via": [
+                "EL612"
+              ]
+            },
+            {
+              "source": "EL616",
+              "via": [
+                "EL617"
+              ]
+            },
+            {
+              "source": "EL617",
+              "via": [
+                "EL616"
+              ]
+            }
+          ],
+          "extraLocks": []
+        },
+        "ms": 4172.9
+      }
+    ]
+  }
+]
