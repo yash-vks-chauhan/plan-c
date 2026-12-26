@@ -1,0 +1,309 @@
+[
+  {
+    "directions": {
+      "EL231X": {
+        "instructions": "If you are on the street: \nUse  EL619 at the NW corner of 43 St and Broadway. \n\nIf you are on the mezzanine:\nFollow signs to exit at 43 St and Broadway and use EL619.",
+        "observedAt": "2026-10-25T09:17:55Z",
+        "rowId": "elevator_equipment/date=2026-10-25/hour=09/elevator_equipment-20261025T091755Z.json.gz#EL231X#baseline"
+      },
+      "EL619": {
+        "instructions": "If you are on the street, use elevator 231X at the southeast corner of 7 Ave & 42 St. If you are on the mezzanine, follow signs to exit at 7 Ave & 42 St and use elevator 231X.",
+        "observedAt": "2026-10-25T09:17:55Z",
+        "rowId": "elevator_equipment/date=2026-10-25/hour=09/elevator_equipment-20261025T091755Z.json.gz#EL619#baseline"
+      }
+    },
+    "end": "2026-10-25T17:56:00Z",
+    "events": [
+      {
+        "at": "2026-10-25T11:45:57Z",
+        "event": "added",
+        "id": "EL231X",
+        "incident": "10/25/2026 07:31:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-25/hour=11/elevator_outages-20261025T114557Z.json.gz#EL231X|10/25/2026 07:31:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-25T16:11:00Z",
+        "event": "added",
+        "id": "EL619",
+        "incident": "10/25/2026 11:55:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-25/hour=16/elevator_outages-20261025T161100Z.json.gz#EL619|10/25/2026 11:55:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-25T17:35:59Z",
+        "event": "removed",
+        "id": "EL619",
+        "incident": "10/25/2026 11:55:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-25/hour=17/elevator_outages-20261025T173559Z.json.gz#EL619|10/25/2026 11:55:00 AM#removed",
+        "state": "unlisted"
+      }
+    ],
+    "ids": [
+      "EL231X",
+      "EL619"
+    ],
+    "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=10/2026-10.parquet",
+    "key": "times-oct",
+    "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=10/2026-10.parquet",
+    "start": "2026-10-25T15:50:00Z"
+  },
+  {
+    "directions": {
+      "EL231X": {
+        "instructions": "If you are on the street: \nUse  EL619 at the NW corner of 43 St and Broadway. \n\nIf you are on the mezzanine:\nFollow signs to exit at 43 St and Broadway and use EL619.",
+        "observedAt": "2026-12-05T09:17:29Z",
+        "rowId": "elevator_equipment/date=2026-12-05/hour=09/elevator_equipment-20261205T091729Z.json.gz#EL231X#baseline"
+      },
+      "EL619": {
+        "instructions": "If you are on the street, use elevator 231X at the southeast corner of 7 Ave & 42 St. If you are on the mezzanine, follow signs to exit at 7 Ave & 42 St and use elevator 231X.",
+        "observedAt": "2026-12-05T09:17:29Z",
+        "rowId": "elevator_equipment/date=2026-12-05/hour=09/elevator_equipment-20261205T091729Z.json.gz#EL619#baseline"
+      }
+    },
+    "end": "2026-12-06T08:16:00Z",
+    "events": [
+      {
+        "at": "2026-12-06T00:00:29Z",
+        "event": "baseline",
+        "id": "EL231X",
+        "incident": "12/05/2026 04:15:00 PM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-12-06/hour=00/elevator_outages-20261206T000029Z.json.gz#EL231X|12/05/2026 04:15:00 PM#baseline",
+        "state": "reported"
+      },
+      {
+        "at": "2026-12-06T05:25:29Z",
+        "event": "added",
+        "id": "EL619",
+        "incident": "12/06/2026 12:09:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-12-06/hour=05/elevator_outages-20261206T052529Z.json.gz#EL619|12/06/2026 12:09:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-12-06T07:55:45Z",
+        "event": "removed",
+        "id": "EL619",
+        "incident": "12/06/2026 12:09:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-12-06/hour=07/elevator_outages-20261206T075545Z.json.gz#EL619|12/06/2026 12:09:00 AM#removed",
+        "state": "unlisted"
+      }
+    ],
+    "ids": [
+      "EL231X",
+      "EL619"
+    ],
+    "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=12/2026-12.parquet",
+    "key": "times-dec",
+    "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=12/2026-12.parquet",
+    "start": "2026-12-06T05:05:00Z"
+  },
+  {
+    "directions": {
+      "EL609": {
+        "instructions": "If you are on the lower mezzanine: Exit the station. Cross 6 Av and use EL612 to re-enter the station for L service.\nIf you are on the L platform: Use EL610 (follow signage for 1/2/3 and downtown F/M) and EL612 to exit the station. For     uptown F/M, take a downtown F/M to W 4 St - Washington Sq and transfer to an uptown F/M. ",
+        "observedAt": "2026-10-22T09:17:56Z",
+        "rowId": "elevator_equipment/date=2026-10-22/hour=09/elevator_equipment-20261022T091756Z.json.gz#EL609#baseline"
+      },
+      "EL610": {
+        "instructions": "If you are on the L platform: Use EL609 (follow signage for uptown F/M) and EL611 to exit the station. For 1/2/3 and downtown F/M, cross 6 Av and re-enter the station using EL612.\n\nIf you are on the lower mezzanine: Exit the station. Cross 6 Av and use EL611 to re-enter the station for L service.",
+        "observedAt": "2026-10-22T09:17:56Z",
+        "rowId": "elevator_equipment/date=2026-10-22/hour=09/elevator_equipment-20261022T091756Z.json.gz#EL610#baseline"
+      },
+      "EL611": {
+        "instructions": "If you are on the street: Cross 6 Av and re-enter the station via EL612 for L, 1/2/3, and downtown F/M.  For uptown F/M service, proceed to 16 St and take a Harlem 147 St-bound M7 to 34 St to access the 34 St - Herald Sq station.\n\nIf you are on the F/M uptown mezzanine: Take an uptown F/M to 34 St-Herald Sq station. Then, transfer to a downtown F/M to 14 St. \n\nIf you are on the L lower mezzanine: Use nearby EL609 to access L platform. Then, use EL610 (follow signage for 1/2/3 and downtown F/M) and EL612 to exit the station. For uptown F/M, proceed to 16 St and take a Harlem 147 St-bound M7 to 34 St to access the 34 St - Herald Sq station.",
+        "observedAt": "2026-10-22T09:17:56Z",
+        "rowId": "elevator_equipment/date=2026-10-22/hour=09/elevator_equipment-20261022T091756Z.json.gz#EL611#baseline"
+      },
+      "EL612": {
+        "instructions": "If you are on the lower mezzanine: Use nearby EL610 to access L platform. Then, use EL609 (follow signage for uptown F/M) and EL611 to exit the station. For downtown F/M, take an uptown F/M to 34 St - Herald Sq and transfer to downtown service.\n\nOr, use the passageway towards the 1/2/3 and exit the station via EL615.\n\nIf you are on the F/M downtown mezzanine: Take a downtown F/M to W 4 St - Washington Sq and transfer to an  uptown F/M to 14 St.\n\nIf you are on the street: Cross 6 Av and re-enter the station via EL611 for  L, uptown F/M, and 1/2/3. For downtown F/M, take an uptown F/M to 34 St - Herald Sq and transfer to downtown service.",
+        "observedAt": "2026-10-22T09:17:56Z",
+        "rowId": "elevator_equipment/date=2026-10-22/hour=09/elevator_equipment-20261022T091756Z.json.gz#EL612#baseline"
+      },
+      "EL615": {
+        "instructions": "If you are on the street: Proceed one avenue east to 6 Av and re-enter the station using EL612 (NW corner of 14 St and 6 Av). Use passageway for access to 1/2/3. \n\nIf you are in the mezzanine: Use passageway towards L/F/M to exit via EL612. Proceed one avenue west to 7 Av. ",
+        "observedAt": "2026-10-22T09:17:56Z",
+        "rowId": "elevator_equipment/date=2026-10-22/hour=09/elevator_equipment-20261022T091756Z.json.gz#EL615#baseline"
+      }
+    },
+    "end": "2026-10-22T17:21:00Z",
+    "events": [
+      {
+        "at": "2026-10-22T15:40:55Z",
+        "event": "added",
+        "id": "EL609",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-22/hour=15/elevator_outages-20261022T154055Z.json.gz#EL609|10/22/2026 11:28:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T15:40:55Z",
+        "event": "added",
+        "id": "EL610",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-22/hour=15/elevator_outages-20261022T154055Z.json.gz#EL610|10/22/2026 11:28:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T15:46:07Z",
+        "event": "added",
+        "id": "EL611",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-22/hour=15/elevator_outages-20261022T154607Z.json.gz#EL611|10/22/2026 11:28:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T15:50:59Z",
+        "event": "added",
+        "id": "EL612",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Under Investigation",
+        "rowId": "elevator_outages/date=2026-10-22/hour=15/elevator_outages-20261022T155059Z.json.gz#EL612|10/22/2026 11:28:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T16:40:57Z",
+        "event": "changed",
+        "id": "EL609",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T164057Z.json.gz#EL609|10/22/2026 11:28:00 AM#changed",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T16:40:57Z",
+        "event": "changed",
+        "id": "EL610",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T164057Z.json.gz#EL610|10/22/2026 11:28:00 AM#changed",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T16:40:57Z",
+        "event": "changed",
+        "id": "EL611",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T164057Z.json.gz#EL611|10/22/2026 11:28:00 AM#changed",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T16:40:57Z",
+        "event": "changed",
+        "id": "EL612",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T164057Z.json.gz#EL612|10/22/2026 11:28:00 AM#changed",
+        "state": "reported"
+      },
+      {
+        "at": "2026-10-22T16:55:58Z",
+        "event": "removed",
+        "id": "EL609",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T165558Z.json.gz#EL609|10/22/2026 11:28:00 AM#removed",
+        "state": "unlisted"
+      },
+      {
+        "at": "2026-10-22T16:55:58Z",
+        "event": "removed",
+        "id": "EL611",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=16/elevator_outages-20261022T165558Z.json.gz#EL611|10/22/2026 11:28:00 AM#removed",
+        "state": "unlisted"
+      },
+      {
+        "at": "2026-10-22T17:01:02Z",
+        "event": "removed",
+        "id": "EL610",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=17/elevator_outages-20261022T170102Z.json.gz#EL610|10/22/2026 11:28:00 AM#removed",
+        "state": "unlisted"
+      },
+      {
+        "at": "2026-10-22T17:01:02Z",
+        "event": "removed",
+        "id": "EL612",
+        "incident": "10/22/2026 11:28:00 AM",
+        "reason": "Repair",
+        "rowId": "elevator_outages/date=2026-10-22/hour=17/elevator_outages-20261022T170102Z.json.gz#EL612|10/22/2026 11:28:00 AM#removed",
+        "state": "unlisted"
+      }
+    ],
+    "ids": [
+      "EL609",
+      "EL610",
+      "EL611",
+      "EL612",
+      "EL615"
+    ],
+    "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=10/2026-10.parquet",
+    "key": "sixth",
+    "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=10/2026-10.parquet",
+    "start": "2026-10-22T15:20:00Z"
+  },
+  {
+    "directions": {
+      "EL517": {
+        "instructions": "If you’re on the platform: \nTake an Inwood-207 St-bound A to Inwood-207 St. Then, stay on the train or transfer across the platform for the next Downtown and Brooklyn-bound A to 181st St. \nIf you’re on the mezzanine: \nUse EL518 to take a Downtown and Brooklyn-bound A to 175 St. Then, transfer across the platform to an Inwood-207 St-bound A.",
+        "observedAt": "2026-12-04T09:17:28Z",
+        "rowId": "elevator_equipment/date=2026-12-04/hour=09/elevator_equipment-20261204T091728Z.json.gz#EL517#baseline"
+      },
+      "EL518": {
+        "instructions": "If you’re on the platform: \nTake a Downtown and Brooklyn-bound A to 175 St. Then, transfer across the platform to an Inwood-207 St-bound A. \nIf you’re on the mezzanine:\nUse EL517 to take an Inwood-207 St-bound A to Inwood-207 St. Then, stay on the train or transfer across the platform for the next Downtown and Brooklyn-bound A to 181st St. ",
+        "observedAt": "2026-12-04T09:17:28Z",
+        "rowId": "elevator_equipment/date=2026-12-04/hour=09/elevator_equipment-20261204T091728Z.json.gz#EL518#baseline"
+      }
+    },
+    "end": "2026-12-05T06:25:00Z",
+    "events": [
+      {
+        "at": "2026-12-05T03:10:29Z",
+        "event": "changed",
+        "id": "EL517",
+        "incident": "12/04/2026 10:00:00 PM",
+        "reason": "Maintenance",
+        "rowId": "elevator_outages/date=2026-12-05/hour=03/elevator_outages-20261205T031029Z.json.gz#EL517|12/04/2026 10:00:00 PM#changed",
+        "state": "reported"
+      },
+      {
+        "at": "2026-12-05T05:35:29Z",
+        "event": "added",
+        "id": "EL518",
+        "incident": "12/05/2026 12:30:00 AM",
+        "reason": "Maintenance",
+        "rowId": "elevator_outages/date=2026-12-05/hour=05/elevator_outages-20261205T053529Z.json.gz#EL518|12/05/2026 12:30:00 AM#added",
+        "state": "reported"
+      },
+      {
+        "at": "2026-12-05T06:05:29Z",
+        "event": "removed",
+        "id": "EL517",
+        "incident": "12/04/2026 10:00:00 PM",
+        "reason": "Maintenance",
+        "rowId": "elevator_outages/date=2026-12-05/hour=06/elevator_outages-20261205T060529Z.json.gz#EL517|12/04/2026 10:00:00 PM#removed",
+        "state": "unlisted"
+      }
+    ],
+    "ids": [
+      "EL517",
+      "EL518"
+    ],
+    "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=12/2026-12.parquet",
+    "key": "heights",
+    "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=12/2026-12.parquet",
+    "start": "2026-12-05T05:15:00Z"
+  }
+]

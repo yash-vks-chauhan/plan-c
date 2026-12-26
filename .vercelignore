@@ -1,0 +1,11 @@
+.env*
+.cache/
+.git/
+.github/
+output/
+docs/
+tests/
+scripts/
+playwright-report/
+test-results/
+*.log

@@ -1,0 +1,50 @@
+{
+  "name": "plan-c-transit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Investigate the backup before scheduling the outage",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --maxWorkers 2",
+    "check": "npm run typecheck && npm test",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "audit:ui": "node scripts/audit.mjs",
+    "data": "uv run scripts/evidence.py",
+    "db": "node --env-file=.env.local scripts/database.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource-variable/ibm-plex-sans": "6.0.0",
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.0",
+    "@neondatabase/serverless": "1.2.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "d3-shape": "3.2.1",
+    "lucide-react": "1.96.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "postcss": "8.5.35",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@types/d3-shape": "3.2.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
