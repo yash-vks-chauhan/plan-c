@@ -1,0 +1,38 @@
+name: Verify Plan C
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run benchmark
+      - run: npm run stress
+      - run: npm run build
+      - name: Install browser engines
+        run: npx playwright install --with-deps --only-shell chromium webkit
+      - name: Test the production build with recorded review
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3217 > /tmp/plan-c-next.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3217/api/scenarios >/dev/null; then break; fi
+            sleep 1
+          done
+          REPLAY_ONLY=true npm run audit:ui || { cat /tmp/plan-c-next.log; cat output/audit/audit.json; exit 1; }
