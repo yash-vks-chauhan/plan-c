@@ -36,4 +36,5 @@ jobs:
             sleep 1
           done
           REPLAY_ONLY=true npm run audit:ui || { cat /tmp/plan-c-next.log; cat output/audit/audit.json; exit 1; }
+          ONLY=fallback SKIP_SHOTS=1 npm run audit:station || { cat /tmp/plan-c-next.log; cat output/station-audit/station.json; exit 1; }
           ONLY=gallery SKIP_SHOTS=1 npm run audit:city || { cat /tmp/plan-c-next.log; cat output/city-audit/city.json; exit 1; }

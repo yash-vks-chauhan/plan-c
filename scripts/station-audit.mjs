@@ -101,7 +101,8 @@ async function suite({ name, engine, width, height, nomodel = false, real = fals
           ],
         },
         { trip: 'beta', reportedAt: asOf, stop: 'L08N', status: 'toward' },
-        { trip: 'gamma', reportedAt: asOf, stop: 'L08S', status: 'approaching' },
+        // Keep a second report at the selected station so its pin has a name and a count.
+        { trip: 'gamma', reportedAt: asOf, stop: 'L03S', status: 'approaching' },
       ],
     }
     const elevators = {
@@ -262,6 +263,8 @@ async function suite({ name, engine, width, height, nomodel = false, real = fals
     })
     if (!live) {
       assert.ok(num)
+      const union = b('Select 14 St-Union Sq, 2 train reports')
+      assert.match(await union.textContent(), /14 St-Union Sq\s*2/)
       assert.match(count, /1 \/ 3/)
       assert.equal(await p.locator('.listed-out').count(), 1)
       assert.equal(await p.locator('.unlisted').count(), 3)

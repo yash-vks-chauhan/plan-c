@@ -643,19 +643,22 @@ export function StreetMap({
               type="button"
               className={'location-tag' + (a.count ? ' train' : '')}
               aria-label={
-                'Select ' + stops[a.i].name + (a.count ? ', ' + a.count + ' train reports' : '')
+                'Select ' +
+                (a.title || stops[a.i].name) +
+                (a.count ? ', ' + a.count + (a.count === 1 ? ' train report' : ' train reports') : '')
               }
+              title={a.title === stops[a.i].name ? undefined : stops[a.i].name}
               aria-pressed={active === a.i}
               onClick={() => setStation(a.i)}
               style={{ left: a.toX, top: a.toY, maxWidth: a.w + 3 }}
             >
+              {a.title && <span>{a.title}</span>}{' '}
               {a.count > 0 && (
                 <>
-                  <TrainFront size={14} />
+                  <TrainFront aria-hidden="true" size={14} />
                   {a.count > 1 && <small>{a.count}</small>}
                 </>
-              )}{' '}
-              {a.title && <span>{a.title}</span>}
+              )}
             </button>
           ))}
           {!film && (

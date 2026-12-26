@@ -20,6 +20,8 @@ REAL_CHROME=1 ALL_STOPS=1 MOTION_AUDIT=1 npm run audit:city
 
 The default station and city passes intercept train and equipment requests for repeatable checks. `STATION_LIVE=1 npm run audit:station` checks the app's actual feeds. The city suite tests desktop, touch WebKit and a 320-pixel layout with WebGL disabled. `ONLY=gallery` selects just the latter. `REAL_CHROME=1` selects an installed Google Chrome for accelerated desktop scenes. The longer pass opens the district, first entrance and platform at every stop, then checks the opening and handoff in motion.
 
+The CI station pass uses `ONLY=fallback SKIP_SHOTS=1 npm run audit:station`. Its fixture includes two reports at the same selected stop to check the order of the station name and train count for speech controls. To check the same labels, feed failures and playback on larger layouts, omit `ONLY`.
+
 For updated art, run `REAL_CHROME=1 npm run art` with the app running and inspect the cover and both opening stills in `output/art/` before copying those files to `public/`. `REAL_CHROME=1 npm run art:city` uses esbuild and a local browser page to render 48 WebP files straight to `public/shots/`. Override `SHOT_DIR` to stage the gallery elsewhere. Rendering needs WebGL2. No service key or map subscription is required.
 
 ### Optional map and schedule rebuild
