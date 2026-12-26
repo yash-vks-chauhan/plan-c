@@ -98,15 +98,51 @@ export const gridSize = 300
 // metres here, and city / GTFS camera coordinates use 500 m per scene unit.
 export function decodeDistricts(buffer: ArrayBuffer) {
   const view = new DataView(buffer)
-  if (buffer.byteLength < 28 || buffer.byteLength % 2 || view.getUint32(0) !== 0x50434432)
+  if (buffer.byteLength < 32 || view.getUint32(0) !== 0x50434433)
     throw Error('Invalid district geometry')
   const counts = [4, 8, 12, 16, 20, 24].map((k) => view.getUint32(k, true))
   if (counts.some((n) => n === 0 || n > 180000)) throw Error('Invalid district size')
   const [bytes, nRoads, nParks, nBuildings, nTrees, nSurfaces] = counts
-  const labels: string[] = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 28, bytes)))
+  const words = view.getUint32(28, true)
+  const encoded = buffer.byteLength - 32 - bytes
+  if (words < 1 || words > 4000000 || encoded < words || encoded > words * 3)
+    throw Error('Invalid district payload')
+  const labels: string[] = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 32, bytes)))
   if (!Array.isArray(labels) || labels.some((n) => typeof n !== 'string' || n.length > 160))
     throw Error('Invalid street labels')
-  const pack = new Int16Array(buffer, 28 + bytes)
+  // Inverse of scripts/districts.py. Expand signed values once. Path
+  // points remain views of a single Int16Array for the life of the map.
+  const pack = new Int16Array(words)
+  const source = new Uint8Array(buffer, 32 + bytes)
+  let pos = 0
+  for (let word = 0; word < words; word++) {
+    let a = source[pos++]
+    if (a >= 128) {
+      const b = source[pos++]
+      a = (a & 127) | ((b & 127) << 7)
+      if (b >= 128) {
+        const c = source[pos++]
+        if (c > 7) throw Error('Invalid coordinate delta')
+        a |= c << 14
+      }
+    }
+    pack[word] = (a >>> 1) ^ -(a & 1)
+  }
+  if (pos !== source.length) throw Error('Incomplete district payload')
+  let previousX = 0,
+    previousZ = 0
+  function path(start: number, n: number) {
+    let x = previousX,
+      z = previousZ
+    for (let j = start; j < start + 2 * n; j += 2) {
+      x += pack[j]
+      z += pack[j + 1]
+      pack[j] = x
+      pack[j + 1] = z
+    }
+    previousX = pack[start]
+    previousZ = pack[start + 1]
+  }
   let i = 0
   const cells = new Map<number, Cell>()
   const tileKey = (x: number, z: number) => Math.floor(z / gridSize) * 1024 + Math.floor(x / gridSize)
@@ -130,6 +166,7 @@ export function decodeDistricts(buffer: ArrayBuffer) {
   function loop(min = 3) {
     const n = pack[i++]
     if (!n || n < min || i + n * 2 > pack.length) throw Error('Invalid path size')
+    path(i, n)
     const points = pack.subarray(i, i + n * 2)
     i += n * 2
     let x = 0,
@@ -190,6 +227,7 @@ export function decodeDistricts(buffer: ArrayBuffer) {
     cellFor(b.x, b.z).buildings.push({ ...b, height, minX, maxX, minZ, maxZ })
   }
   for (let n = 0; n < nTrees; n++) {
+    path(i, 1)
     const x = pack[i++] / 2,
       z = pack[i++] / 2,
       girth = pack[i++]

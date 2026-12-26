@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { label } from '../../src/engine'
+import { maps } from '../../src/map-files'
 import { reportDate, reportFor } from '../../src/report'
 import type { Analysis } from '../../src/contracts'
 import { clearPast, past, useRun } from './useRun'
@@ -66,6 +67,7 @@ export default function Workspace() {
     setDialog(null)
   }
   const go = (to: Page) => {
+    if (to === 'city' || to === 'now') maps.prepare()
     link.current?.abort()
     if ((to === 'now' || to === 'replay') && page === to) bump((n) => n + 1)
     setScenePath(to === 'now' || to === 'city' || to === 'replay' ? '#' + to : '')
@@ -96,6 +98,7 @@ export default function Workspace() {
     setDark(document.documentElement.dataset.theme === 'dark')
     const load = async () => {
       const [view, id, n] = location.hash.slice(1).split('/')
+      if (view === 'city' || view === 'now') maps.prepare()
       if (view === 'replay' || view === 'now' || view === 'city') bump((n) => n + 1)
       setScenePath(view === 'now' || view === 'city' || view === 'replay' ? location.hash : '')
       link.current?.abort()
@@ -203,6 +206,8 @@ export default function Workspace() {
                   <a
                     key={v}
                     className="nav-link"
+                    onPointerEnter={v === 'city' || v === 'now' ? maps.prepare : undefined}
+                    onFocus={v === 'city' || v === 'now' ? maps.prepare : undefined}
                     href={'#' + v}
                     aria-current={page === v ? 'page' : undefined}
                     onClick={(e) => {

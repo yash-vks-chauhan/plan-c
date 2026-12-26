@@ -16,7 +16,7 @@ window.initialize = async () => {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true })
   if (!gl) throw Error('WebGL 2 is required to build the gallery')
   const [city, streets] = await Promise.all(
-    ['/city-v1.bin', '/districts-v3.bin'].map((url) => fetch(url).then((r) => r.arrayBuffer()))
+    ['/city-v1.bin', '/districts-v4.bin'].map((url) => fetch(url).then((r) => r.arrayBuffer()))
   )
   world = buildCinema(canvas, gl, city, decodeDistricts(streets))
   return chapters.flatMap((p, index) =>

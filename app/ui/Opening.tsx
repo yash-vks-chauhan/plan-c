@@ -11,6 +11,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { type CSSProperties } from 'react'
+import { maps } from '../../src/map-files'
 import type { Side } from '../../src/ride'
 
 export type Premiere = { auto: boolean; enter: () => void; city: () => void }
@@ -58,7 +59,14 @@ export function TitleBar({
         <span>L</span>14 St / 6 Av <i /> <small>New York</small>
       </div>
       <div className="film-options">
-        <button className="open-nyc" type="button" aria-label="Explore NYC" onClick={city}>
+        <button
+          className="open-nyc"
+          type="button"
+          aria-label="Explore NYC"
+          onPointerEnter={maps.prepare}
+          onFocus={maps.prepare}
+          onClick={city}
+        >
           <Map size={16} />
           <span>Explore NYC</span>
         </button>

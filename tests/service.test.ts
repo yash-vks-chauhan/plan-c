@@ -154,7 +154,7 @@ test('station tracks remain tangent and level at every car, including both model
   }
 })
 test('the rendered train envelope is clear of solids on both tracks in every mapped surface section', () => {
-  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v3.bin')).buffer)
+  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v4.bin')).buffer)
   const strikes: string[] = []
   for (const key of Object.keys(elevated) as Elevated[]) {
     const line = elevated[key]

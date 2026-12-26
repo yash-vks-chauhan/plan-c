@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject, type PointerEvent } from 'react'
 import { clamp } from '../../src/corridor'
+import { maps } from '../../src/map-files'
 import { decodeDistricts, type Atlas } from '../../src/district'
 import {
   direct,
@@ -397,11 +398,6 @@ export function CinemaCanvas(props: Props) {
     document.addEventListener('visibilitychange', visibility, { signal })
     canvas.addEventListener('wheel', wheel, { passive: false, signal })
     canvas.addEventListener('webglcontextlost', stop, { signal })
-    const read = async (file: string) => {
-      const res = await fetch(file, { signal: AbortSignal.any([signal, AbortSignal.timeout(24000)]) })
-      if (!res.ok) throw Error('Missing city geometry')
-      return res.arrayBuffer()
-    }
     void (async () => {
       try {
         const gl = canvas.getContext('webgl2', {
@@ -415,8 +411,8 @@ export function CinemaCanvas(props: Props) {
         }
         const [code, bytes, geometry] = await Promise.all([
           import('../scene/cinema'),
-          read('/city-v1.bin'),
-          read('/districts-v3.bin'),
+          maps.skyline(),
+          maps.districts(),
         ])
         if (signal.aborted || !live) return
         atlas = decodeDistricts(geometry)

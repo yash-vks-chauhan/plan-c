@@ -27,7 +27,7 @@ test('feet plant on the drawn treads in both directions and knees stay within re
 })
 
 test('all underground stairs respect entrance and exit flags and use a consistent sidewalk orientation', () => {
-  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v3.bin')).buffer)
+  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v4.bin')).buffer)
   let count = 0,
     withActors = 0,
     flipped = 0

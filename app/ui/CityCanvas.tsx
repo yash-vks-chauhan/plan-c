@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { maps } from '../../src/map-files'
 import { decodeDistricts, type Atlas } from '../../src/district'
 import type { Eye } from '../../src/explore'
 import type { TravelFrame } from '../../src/journey'
@@ -109,17 +110,11 @@ export function CityCanvas(props: Props) {
     document.addEventListener('visibilitychange', tab)
     el.addEventListener('webglcontextlost', lost)
     void (async () => {
-      const bytes = async (url: string) => {
-        const result = await fetch(url, {
-          signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]),
-        })
-        if (!result.ok) throw Error('Map unavailable')
-        return result.arrayBuffer()
-      }
-      const atlas = bytes('/districts-v3.bin')
-        .then(decodeDistricts)
+      const atlas = maps
+        .districts()
+        .then((b) => (abort.signal.aborted ? undefined : decodeDistricts(b)))
         .then((a) => {
-          if (!abort.signal.aborted) loaded(a)
+          if (a && !abort.signal.aborted) loaded(a)
           return a
         })
         .catch(() => undefined)
@@ -130,11 +125,7 @@ export function CityCanvas(props: Props) {
           lost()
           return
         }
-        const [code, buffer, scene] = await Promise.all([
-          import('../scene/city'),
-          bytes('/city-v1.bin'),
-          atlas,
-        ])
+        const [code, buffer, scene] = await Promise.all([import('../scene/city'), maps.skyline(), atlas])
         if (abort.signal.aborted) return
         if (!scene) throw Error('District geometry unavailable')
         model = code.buildCity(el, gl, buffer, scene)

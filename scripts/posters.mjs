@@ -39,7 +39,7 @@ try {
         contentType: 'text/html',
         body: '<!DOCTYPE html><html><title>Plan C</title><body><canvas></canvas></body></html>',
       })
-    if (['/city-v1.bin', '/districts-v3.bin'].includes(url.pathname))
+    if (['/city-v1.bin', '/districts-v4.bin'].includes(url.pathname))
       return r.fulfill({ path: 'public' + url.pathname })
     return r.abort()
   })

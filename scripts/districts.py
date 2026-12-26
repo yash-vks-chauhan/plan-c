@@ -253,18 +253,50 @@ def write(streets, parks, buildings, trees, surfaces):
     key = {name: i for i, name in enumerate(names)}
     index = json.dumps(names, ensure_ascii=False, separators=(",", ":")).encode()
     index += b" " * (len(index)%2)
-    header = struct.pack("<4sIIIIII", b"PCD2", len(index), len(streets), len(parks), len(buildings), len(trees),len(surfaces))
+    # The sorted outlines have small offsets both within and between
+    # paths. Keep every half-metre unit and store the signed offsets as
+    # variable-length integers. Each new path starts at the previous
+    # path's first point, independent of the number of vertices.
     body = bytearray()
+    words = 0
+    previous = (0, 0)
+
     def pack(*nums):
-        body.extend(struct.pack(f"<{len(nums)}h", *nums))
-    def outline(pts, *args):
-        pack(*args, len(pts), *(n for v in pts for n in v))
-    for name, width, direction, pts in streets: outline(pts, key[name], width, direction)
-    for name, pts in parks: outline(pts, key[name])
-    for height, pts in buildings: outline(pts, height)
-    for row in trees: pack(*row)
-    for tag, angle, pts in surfaces: outline(pts,tag,angle)
-    deliver("public/districts-v3.bin", header + index + body)
+        nonlocal words
+        words += len(nums)
+        for num in nums:
+            code = 2*num if num >= 0 else -2*num - 1
+            while code >= 128:
+                body.append(128 | (code & 127))
+                code >>= 7
+            body.append(code)
+
+    def path(pts):
+        nonlocal previous
+        x, z = previous
+        for u, v in pts:
+            pack(u-x, v-z)
+            x, z = u, v
+        previous = pts[0]
+
+    for name, width, direction, pts in streets:
+        pack(key[name], width, direction, len(pts))
+        path(pts)
+    for name, pts in parks:
+        pack(key[name], len(pts))
+        path(pts)
+    for height, pts in buildings:
+        pack(height, len(pts))
+        path(pts)
+    for x, z, girth in trees:
+        path([(x, z)])
+        pack(girth)
+    for tag, angle, pts in surfaces:
+        pack(tag, angle, len(pts))
+        path(pts)
+    header = struct.pack("<4sIIIIIII", b"PCD3", len(index), len(streets), len(parks),
+                         len(buildings), len(trees), len(surfaces), words)
+    deliver("public/districts-v4.bin", header + index + body)
 
 
 if __name__ == "__main__":

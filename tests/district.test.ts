@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { mapFiles } from '../src/map-files'
 import { columns, bridgeLevel, pedestrianBridge } from '../src/rail-geometry'
 import { curbside, roadNetwork, sidewalk, signalAt, trafficAt, type Vehicle } from '../src/traffic'
 import { union } from '../src/places'
@@ -29,7 +30,7 @@ import {
 import { viewport } from '../src/corridor'
 import { platforms } from '../src/journey'
 
-const bytes = Uint8Array.from(readFileSync('public/districts-v3.bin')).buffer
+const bytes = Uint8Array.from(readFileSync('public/districts-v4.bin')).buffer
 const atlas = decodeDistricts(bytes)
 test('all entrances are local to the corresponding complex, on indexed streets with neighborhood geometry', () => {
   expect(atlas.counts).toEqual({ roads: 19298, parks: 796, buildings: 76976, trees: 65581 })
@@ -69,8 +70,52 @@ test('all entrances are local to the corresponding complex, on indexed streets w
   expect(readScene('#now/L08/street/999')?.gate).toBe(8)
   expect(readScene('#now/L07')).toBe(null)
 })
+test('loading the line and the city together makes one district request and leaves the packed bytes intact', async () => {
+  let requests = 0
+  const cache = mapFiles(async () => {
+    requests++
+    return new Response(bytes)
+  })
+  const [a, b] = await Promise.all([cache.districts(), cache.districts()])
+  expect(a).toBe(b)
+  const survey = decodeDistricts(a)
+  expect(survey.counts).toEqual(atlas.counts)
+  expect(survey.roads.at(-1)).toEqual(atlas.roads.at(-1))
+  expect(Buffer.compare(Buffer.from(bytes), Buffer.from(a))).toBe(0)
+  expect(await cache.districts()).toBe(a)
+  expect(requests).toBe(1)
+  expect(a.byteLength).toBeLessThan(2_000_000)
+})
+test('a transient gateway or wrong asset cannot poison future visits', async () => {
+  let requests = 0
+  const cache = mapFiles(async () => {
+    requests++
+    if (requests === 1) return new Response('', { status: 503 })
+    if (requests === 2) return new Response('<html>error</html>')
+    return new Response(bytes)
+  })
+  await expect(cache.districts()).rejects.toThrow()
+  await expect(cache.districts()).rejects.toThrow()
+  expect((await cache.districts()).byteLength).toBe(bytes.byteLength)
+  expect(requests).toBe(3)
+})
 test('truncated or malformed neighborhood data cannot be rendered as complete', () => {
-  for (const data of [bytes.slice(2), bytes.slice(0, -2), bytes.slice(0, 25), bytes.slice(0, 66000)])
+  const overlong = bytes.slice(0)
+  new Uint8Array(overlong).fill(
+    255,
+    32 + new DataView(overlong).getUint32(4, true),
+    32 + new DataView(overlong).getUint32(4, true) + 3
+  )
+  const unreasonable = bytes.slice(0)
+  new DataView(unreasonable).setUint32(28, 0xfffffff0, true)
+  for (const data of [
+    overlong,
+    unreasonable,
+    bytes.slice(2),
+    bytes.slice(0, -2),
+    bytes.slice(0, 25),
+    bytes.slice(0, 66000),
+  ])
     expect(() => decodeDistricts(data)).toThrow()
 })
 test('projected street coordinates round trip through flight, pan and pitch on any screen', () => {

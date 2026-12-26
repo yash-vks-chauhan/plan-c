@@ -48,7 +48,7 @@ test('each camera is addressable and has a matching local frame for reduced capa
 })
 
 test('walk, orbit and train cameras have finite continuous paths across display shapes', () => {
-  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v3.bin')).buffer)
+  const atlas = decodeDistricts(Uint8Array.from(readFileSync('public/districts-v4.bin')).buffer)
   for (const place of chapters) {
     for (const aspect of [320 / 568, 16 / 9, 21 / 9]) {
       for (let angle = 0; angle < angleCount(place); angle++) {
