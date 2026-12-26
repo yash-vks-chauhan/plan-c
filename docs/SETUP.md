@@ -36,7 +36,7 @@ Leave both relay settings empty. Set `PLAN_C_CF_ACCOUNT` to your account ID and 
 node --env-file=.env.local --import tsx scripts/live-check.ts
 ```
 
-This runs the two scenarios, an explicit lock, a directional lock and an impossible lock pair. It consumes inference allowance on cache misses and may save records. A `Gemma` result indicates a model response accepted in that run. `Cache` and `Replay` are separately labeled. A successful schedule alone does not prove new inference. Look at the mode and steps in `output/live-check.json`. There is no fallback to a paid model after a Gemma failure.
+This runs the two scenarios, two phrasings of an explicit lock, a directional lock and an impossible lock pair. It consumes inference allowance on cache misses and may save records. A `Gemma` result indicates a model response accepted in that run. `Cache` and `Replay` are separately labeled. A successful schedule alone does not prove new inference. Look at the mode and steps in `output/live-check.json`. There is no fallback to a paid model after a Gemma failure.
 
 A separate experimental Anthropic adapter is disabled by default. It requires explicit `PLAN_C_LIVE=true`, `ANTHROPIC_API_KEY`, storage and no enabled Gemma provider. It has a 500-call project ceiling, which is a call count, not a dollar limit. It was not used to generate the included benchmark or the hosted demonstration. The local Ollama adapter is restricted to explicit development commands and is never selected by the web application.
 

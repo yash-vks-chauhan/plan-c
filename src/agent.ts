@@ -163,7 +163,7 @@ export async function analyze(input: Ask, hooks: Hooks = {}): Promise<Analysis> 
   if (input.live && available) {
     const signal = AbortSignal.any([AbortSignal.timeout(19500), ...(hooks.signal ? [hooks.signal] : [])])
     const key = store.digest(
-      JSON.stringify(['agent-v7', snapshot, available.name, state, input.request.toLowerCase()])
+      JSON.stringify(['agent-v8', snapshot, available.name, state, input.request.toLowerCase()])
     )
     const lookupStart = performance.now()
     const cached = await db.lookup(key).catch(() => undefined)

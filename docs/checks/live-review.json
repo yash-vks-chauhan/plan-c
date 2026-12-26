@@ -1,0 +1,737 @@
+[
+  {
+    "case": 1,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "challenge",
+      "locks": [],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:01.551Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "3 MTA jobs in complex 601. Jan 5 with an assumed Jan 6 slot.",
+        "ms": 2.2,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "2 source notices, matched by station and origin. Existing locks kept.",
+        "ms": 0.5,
+        "status": "ok"
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "2 routes agree with their source clauses and local equipment. No extra locks requested.",
+        "ms": 1401.4,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5",
+        "ms": 0.7,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "8 schedules searched. 8 respect locks. 2 satisfy every check.",
+        "ms": 26.6,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 1 and verified all 1 displayed options.",
+        "ms": 1.3,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "1 job to move. Trace, sources and constraint checks attached.",
+        "ms": 0.2,
+        "status": "ok"
+      }
+    ],
+    "status": "verified",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 351,
+      "output": 44
+    },
+    "elapsed": 5348,
+    "ms": 4749.9,
+    "proof": {
+      "assignments": 8,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 3,
+          "valid": 1
+        },
+        {
+          "moves": 2,
+          "eligible": 3,
+          "valid": 1
+        },
+        {
+          "moves": 3,
+          "eligible": 1,
+          "valid": 0
+        }
+      ],
+      "minimumDays": 1
+    },
+    "moves": 1,
+    "stored": true
+  },
+  {
+    "case": 2,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "planner",
+      "locks": [],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:07.198Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Existing locks kept.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.2
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. No extra locks requested.",
+        "ms": 2789.6,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.5,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 1260 respect locks. 168 satisfy every check.",
+        "ms": 37.6,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 3 and verified all 6 displayed options.",
+        "ms": 109.9,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "3 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 1.5,
+        "status": "ok"
+      }
+    ],
+    "status": "verified",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 693,
+      "output": 88
+    },
+    "elapsed": 4426,
+    "ms": 3828.3,
+    "proof": {
+      "assignments": 19683,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 2,
+          "eligible": 26,
+          "valid": 0
+        },
+        {
+          "moves": 3,
+          "eligible": 48,
+          "valid": 6
+        },
+        {
+          "moves": 4,
+          "eligible": 171,
+          "valid": 26
+        },
+        {
+          "moves": 5,
+          "eligible": 264,
+          "valid": 40
+        },
+        {
+          "moves": 6,
+          "eligible": 340,
+          "valid": 58
+        },
+        {
+          "moves": 7,
+          "eligible": 264,
+          "valid": 24
+        },
+        {
+          "moves": 8,
+          "eligible": 122,
+          "valid": 14
+        },
+        {
+          "moves": 9,
+          "eligible": 24,
+          "valid": 0
+        }
+      ],
+      "minimumDays": 28
+    },
+    "moves": 3,
+    "stored": true
+  },
+  {
+    "case": 3,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "planner",
+      "locks": [
+        610
+      ],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:11.923Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Requested locks on EL610.",
+        "ms": 2.9,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.1
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. Keep EL610 fixed.",
+        "ms": 3564.3,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.3,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 420 respect locks. 68 satisfy every check.",
+        "ms": 0.6,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 4 and verified all 4 displayed options.",
+        "ms": 0.3,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "4 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 0.9,
+        "status": "ok"
+      }
+    ],
+    "status": "verified",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 867,
+      "output": 102
+    },
+    "elapsed": 5154,
+    "ms": 4561.3,
+    "proof": {
+      "assignments": 19683,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 2,
+          "eligible": 20,
+          "valid": 0
+        },
+        {
+          "moves": 3,
+          "eligible": 32,
+          "valid": 0
+        },
+        {
+          "moves": 4,
+          "eligible": 93,
+          "valid": 4
+        },
+        {
+          "moves": 5,
+          "eligible": 112,
+          "valid": 24
+        },
+        {
+          "moves": 6,
+          "eligible": 108,
+          "valid": 26
+        },
+        {
+          "moves": 7,
+          "eligible": 48,
+          "valid": 14
+        },
+        {
+          "moves": 8,
+          "eligible": 6,
+          "valid": 0
+        },
+        {
+          "moves": 9,
+          "eligible": 0,
+          "valid": 0
+        }
+      ],
+      "minimumDays": 40
+    },
+    "moves": 4,
+    "stored": true
+  },
+  {
+    "case": 4,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "planner",
+      "locks": [
+        610
+      ],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:17.373Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Requested locks on EL610.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.1
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. Keep EL610 fixed.",
+        "ms": 4374.6,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.4,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 420 respect locks. 68 satisfy every check.",
+        "ms": 0.5,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 4 and verified all 4 displayed options.",
+        "ms": 0.2,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "4 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 0.9,
+        "status": "ok"
+      }
+    ],
+    "status": "verified",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 862,
+      "output": 102
+    },
+    "elapsed": 8081,
+    "ms": 6383.3,
+    "proof": {
+      "assignments": 19683,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 2,
+          "eligible": 20,
+          "valid": 0
+        },
+        {
+          "moves": 3,
+          "eligible": 32,
+          "valid": 0
+        },
+        {
+          "moves": 4,
+          "eligible": 93,
+          "valid": 4
+        },
+        {
+          "moves": 5,
+          "eligible": 112,
+          "valid": 24
+        },
+        {
+          "moves": 6,
+          "eligible": 108,
+          "valid": 26
+        },
+        {
+          "moves": 7,
+          "eligible": 48,
+          "valid": 14
+        },
+        {
+          "moves": 8,
+          "eligible": 6,
+          "valid": 0
+        },
+        {
+          "moves": 9,
+          "eligible": 0,
+          "valid": 0
+        }
+      ],
+      "minimumDays": 40
+    },
+    "moves": 4,
+    "stored": true
+  },
+  {
+    "case": 5,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "planner",
+      "locks": [
+        616
+      ],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:25.751Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Direction resolved from inventory. Requested locks on EL616.",
+        "ms": 0.3,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.1
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. Keep EL616 fixed.",
+        "ms": 4767.4,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.3,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 280 respect locks. 38 satisfy every check.",
+        "ms": 0.5,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 3 and verified all 3 displayed options.",
+        "ms": 0.2,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "3 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 0.5,
+        "status": "ok"
+      }
+    ],
+    "status": "verified",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 862,
+      "output": 102
+    },
+    "elapsed": 8433,
+    "ms": 6751.7,
+    "proof": {
+      "assignments": 19683,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 2,
+          "eligible": 19,
+          "valid": 0
+        },
+        {
+          "moves": 3,
+          "eligible": 24,
+          "valid": 3
+        },
+        {
+          "moves": 4,
+          "eligible": 78,
+          "valid": 11
+        },
+        {
+          "moves": 5,
+          "eligible": 72,
+          "valid": 14
+        },
+        {
+          "moves": 6,
+          "eligible": 58,
+          "valid": 9
+        },
+        {
+          "moves": 7,
+          "eligible": 24,
+          "valid": 1
+        },
+        {
+          "moves": 8,
+          "eligible": 4,
+          "valid": 0
+        },
+        {
+          "moves": 9,
+          "eligible": 0,
+          "valid": 0
+        }
+      ],
+      "minimumDays": 28
+    },
+    "moves": 3,
+    "stored": true
+  },
+  {
+    "case": 6,
+    "dataset": "nyc-2026-12-26.1",
+    "state": {
+      "mode": "planner",
+      "locks": [
+        609,
+        610
+      ],
+      "faults": []
+    },
+    "at": "2026-12-26T07:21:34.477Z",
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Existing locks kept.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.1
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. No extra locks requested.",
+        "ms": 3332.3,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.3,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 105 respect locks. 0 satisfy every check.",
+        "ms": 0.3,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "An independent enumeration confirmed no plan fits. All locks and assumed outages remain in force.",
+        "ms": 0.1,
+        "status": "blocked"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "No feasible schedule. Trace, sources and constraint checks attached.",
+        "ms": 0.3,
+        "status": "review"
+      }
+    ],
+    "status": "impossible",
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "inference": "Gemma",
+    "usage": {
+      "input": 693,
+      "output": 88
+    },
+    "elapsed": 4800,
+    "ms": 4212.6,
+    "proof": {
+      "assignments": 19683,
+      "counts": [
+        {
+          "moves": 0,
+          "eligible": 1,
+          "valid": 0
+        },
+        {
+          "moves": 1,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 2,
+          "eligible": 14,
+          "valid": 0
+        },
+        {
+          "moves": 3,
+          "eligible": 16,
+          "valid": 0
+        },
+        {
+          "moves": 4,
+          "eligible": 38,
+          "valid": 0
+        },
+        {
+          "moves": 5,
+          "eligible": 24,
+          "valid": 0
+        },
+        {
+          "moves": 6,
+          "eligible": 12,
+          "valid": 0
+        },
+        {
+          "moves": 7,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 8,
+          "eligible": 0,
+          "valid": 0
+        },
+        {
+          "moves": 9,
+          "eligible": 0,
+          "valid": 0
+        }
+      ],
+      "minimumDays": null
+    },
+    "moves": null,
+    "stored": true
+  }
+]

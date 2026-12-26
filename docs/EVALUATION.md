@@ -65,3 +65,11 @@ Observed server-side analysis times from seven uncached, accepted Gemma response
 The two contexts exercised 36 named views, including launch, the source dialog, locked and impossible cases, the outage matrix, history, reports, all four replay clips and dark mode. The script checks overflow across 12 widths, keyboard skip and dialog interactions, and selected views with axe-core. In the recorded pass it observed zero axe violations and zero other recorded problems. These checks do not establish complete WCAG compliance. Manual assistive-technology review is still valuable.
 
 To reproduce the browser workflow, run `npm run build`, `npm run start -- --port 3217`, then in a second terminal install the engines with `npx playwright install --only-shell chromium webkit` and run `npm run audit:ui`. Set `REAL_CHROME=true` to use installed Chrome. The default desktop browser is Playwright Chromium. The script writes to `output/audit/`.
+
+### A failure captured during the walkthrough
+
+The [recording trace](checks/walkthrough.json) preserves three modes seen on the same deployment. A live Gemma response accepted the nine-job interpretation. A follow-up asking to keep EL610 and find another plan triggered two unsuccessful live attempts. The UI showed a replay and rechecked the recorded routes. A fresh search with that lock returned four moves. The final two-lock request used a validated cached reading and found no solution.
+
+The same wording reproduced an inconsistency between a model action and the list of locks in development. A note can both request a lock and ask for another plan. The revised reader returns a list of locks and a separate clarification flag. The local check still rejects any disagreement. The [agent tests](../tests/agent.test.ts) preserve the combined instruction with a pre-existing lock.
+
+After that revision, the [six-case backend check](checks/live-review.json) ran the actual server logic locally against the hosted signed Worker and Neon, including both spellings of the EL610 request. All six results used live Gemma decisions. Elapsed times including the database save ranged from 4,426 to 8,433 ms. These late checks are distinct from the earlier browser timings above. The [live-check script](../scripts/live-check.ts) lists each input in order. The trace files omit visitor identifiers, raw notes and run links.

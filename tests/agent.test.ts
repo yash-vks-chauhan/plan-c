@@ -1,7 +1,8 @@
 import { test, expect, vi } from 'vitest'
 import { analyze } from '../src/agent'
 import { testSet, material } from '../src/knowledge'
-import { bundle, interpret, type Decision } from '../src/investigation'
+import * as inference from '../src/inference'
+import { bundle, inspector, interpret, type Decision } from '../src/investigation'
 import { extract, grounded, graphFor } from '../src/grounding'
 import { cases, initialState, verifyProposal } from '../src/engine'
 import { requestSchema, type Ask } from '../src/contracts'
@@ -162,5 +163,38 @@ test('network errors and malformed feeds never masquerade as fresh data', async 
   ]) {
     expect((await fetchFeed('upcoming', get))?.source).toBe('snapshot')
     expect(await fetchFeed('outages', get)).toBeNull()
+  }
+})
+
+test('a request can preserve a job and ask for a different plan in the same sentence', async () => {
+  const input = { ...request('Keep EL610 on Jan 5. Find another plan.'), locks: [611] }
+  const call = vi.spyOn(inference, 'decide')
+  const evidence = {
+    action: 'resolve',
+    paths: {
+      EL609: 'EL610, EL612',
+      EL610: 'EL609, EL611',
+      EL612: 'EL615',
+      EL615: 'EL612',
+      EL616: 'downtown',
+      EL617: 'uptown',
+    },
+  }
+  try {
+    call
+      .mockResolvedValueOnce(evidence)
+      .mockResolvedValueOnce({ locks: [610], needsClarification: false })
+    const review = inspector('gemma', { input: 0, output: 0 }, AbortSignal.timeout(5000))
+    const result = await analyze(input, { db, model: { run: review, name: 'gemma' } })
+    expect(call).toHaveBeenCalledTimes(2)
+    expect(call.mock.calls[0][2]).not.toHaveProperty('note')
+    expect(call.mock.calls[1][2]).not.toHaveProperty('notices')
+    expect(call.mock.calls[1][2]).not.toHaveProperty('locked')
+    expect(result.inference).toBe('Gemma')
+    expect(result.state.locks).toEqual([610, 611])
+    expect(result.status).toBe('impossible')
+    expect(JSON.stringify(result)).not.toContain(input.request)
+  } finally {
+    call.mockRestore()
   }
 })

@@ -1,0 +1,196 @@
+[
+  {
+    "scene": "planner",
+    "status": "verified",
+    "inference": "Gemma",
+    "ms": 2773.9,
+    "state": {
+      "mode": "planner",
+      "locks": [],
+      "faults": []
+    },
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Existing locks kept.",
+        "ms": 0.6,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "Matched the two boarding directions to the local inventory. Downtown uses EL617 and uptown uses EL616. Operator confirmation required.",
+        "status": "review",
+        "ms": 0.1
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "6 routes agree with their source clauses and local equipment. No extra locks requested.",
+        "ms": 2694.8,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.4,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 1260 respect locks. 168 satisfy every check.",
+        "ms": 0.7,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 3 and verified all 6 displayed options.",
+        "ms": 0.3,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "3 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 0.8,
+        "status": "ok"
+      }
+    ],
+    "moves": 3,
+    "stored": true
+  },
+  {
+    "scene": "lock",
+    "status": "verified",
+    "inference": "Replay",
+    "ms": 3061.8,
+    "state": {
+      "mode": "planner",
+      "locks": [
+        610
+      ],
+      "faults": []
+    },
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Requested locks on EL610.",
+        "ms": 3.8,
+        "status": "ok"
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "Invalid or unavailable response. Retrying once.",
+        "ms": 2169.4,
+        "status": "retry"
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "Live review unavailable. No unchecked response accepted.",
+        "ms": 805.9,
+        "status": "review"
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "Rechecked 6 recorded model routes. New constraints use the local parser. The search runs from scratch.",
+        "ms": 0.5,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.4,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 420 respect locks. 68 satisfy every check.",
+        "ms": 1.5,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "A second search confirmed the minimum of 4 and verified all 4 displayed options.",
+        "ms": 0.3,
+        "status": "ok"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "4 jobs to move. Trace, sources and constraint checks attached.",
+        "ms": 2.4,
+        "status": "ok"
+      }
+    ],
+    "moves": 4,
+    "stored": true
+  },
+  {
+    "scene": "impossible",
+    "status": "impossible",
+    "inference": "Cache",
+    "ms": 18.9,
+    "state": {
+      "mode": "planner",
+      "locks": [
+        609,
+        610
+      ],
+      "faults": []
+    },
+    "steps": [
+      {
+        "tool": "getMaintenance",
+        "detail": "9 MTA jobs in complex 601. Jan 5, 11 and 19 with fixed counts of 3, 2 and 4.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "inspectEquipment",
+        "detail": "6 source notices, matched by station and origin. Existing locks kept.",
+        "ms": 0.1,
+        "status": "ok"
+      },
+      {
+        "tool": "extractDependencies",
+        "detail": "Cached model decision for these inputs. Rechecked every source and constraint.",
+        "ms": 16.4,
+        "status": "ok"
+      },
+      {
+        "tool": "simulateOutages",
+        "detail": "L platform to street · Jan 5 / Opposite-direction transfer · Jan 11 / West mezzanine exit · Jan 19",
+        "ms": 0.2,
+        "status": "review"
+      },
+      {
+        "tool": "optimizeSchedule",
+        "detail": "1,260 schedules searched. 105 respect locks. 0 satisfy every check.",
+        "ms": 1.1,
+        "status": "ok"
+      },
+      {
+        "tool": "verifyProposal",
+        "detail": "An independent enumeration confirmed no plan fits. All locks and assumed outages remain in force.",
+        "ms": 0.1,
+        "status": "blocked"
+      },
+      {
+        "tool": "generateReport",
+        "detail": "No feasible schedule. Trace, sources and constraint checks attached.",
+        "ms": 0.5,
+        "status": "review"
+      }
+    ],
+    "moves": null,
+    "stored": true
+  }
+]

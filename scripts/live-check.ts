@@ -15,6 +15,7 @@ async function main() {
       [],
       4,
     ],
+    ['planner', 'Keep EL610 on Jan 5. Find another plan.', [], 4],
     ['planner', 'Keep the uptown 1/2/3 elevator fixed.', [], 3],
     ['planner', '', [609, 610], null],
   ]
