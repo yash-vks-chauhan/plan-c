@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plan C · Independent review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #142039;
+      font:
+        16px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+    }
+    main {
+      width: min(860px, 93vw);
+      margin: 28px auto 64px;
+    }
+    header,
+    footer,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -0.8px;
+    }
+    header span,
+    small {
+      color: #52637a;
+    }
+    progress {
+      accent-color: #284ee7;
+      width: 100%;
+      height: 8px;
+    }
+    section {
+      padding: clamp(16px, 4vw, 32px);
+      margin: 18px 0;
+      border: 1px solid #d8e2f2;
+      border-radius: 16px;
+      background: white;
+    }
+    h1,
+    h2 {
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      margin: 0;
+      font-size: 27px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    #source {
+      font-size: 15px;
+      background: #f4f7fb;
+      padding: 15px;
+      border-radius: 9px;
+      white-space: pre-wrap;
+    }
+    button,
+    select,
+    textarea {
+      padding: 10px 14px;
+      background: white;
+      color: inherit;
+      border: 1px solid #c9d4e6;
+      border-radius: 9px;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button[aria-pressed='true'],
+    .primary {
+      background: #2647d5;
+      color: white;
+      border-color: #2647d5;
+    }
+    button:hover:enabled {
+      box-shadow: 0 0 0 2px #abbaff;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #3e5df2;
+      outline-offset: 3px;
+    }
+    .tools {
+      justify-content: start;
+      margin: 12px 0;
+    }
+    #choices {
+      display: grid;
+      gap: 6px;
+    }
+    #choices button {
+      text-align: left;
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      font-size: 14px;
+    }
+    #choices span {
+      font-weight: 400;
+    }
+    #summary {
+      color: #2346ce;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      margin-top: 7px;
+      resize: vertical;
+    }
+    strong {
+      font-weight: 650;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      margin: 12px 0;
+    }
+    details p {
+      color: #39465d;
+    }
+    .meta {
+      font-size: 14px;
+      color: #334d88;
+      margin: 0 0 12px;
+    }
+    #saved {
+      display: block;
+      margin-top: 18px;
+    }
+  </style>
+  <main>
+    <header><b>Plan C · Independent review</b><span id="progress"></span></header>
+    <progress id="bar"></progress>
+    <details open>
+      <summary><strong>How to review the notices</strong></summary>
+      <p>
+        Read the disabled lift’s notice from the stated origin. Select only the local lifts needed for
+        the specified alternative, in travel order. Ignore later transfers and unrelated branches. You
+        can infer a unique matching lift from a named boarding direction and the local inventory.
+      </p>
+      <p>
+        Choose <b>No supported lift</b> when the notice cannot establish any local lift for that origin
+        and goal. Choose <b>Unsure</b> if the instructions are too ambiguous for you to judge. Unsure
+        answers are excluded from scoring. No scoring key or model answer is shown. This exercise offers
+        no travel guidance.
+      </p>
+    </details>
+    <section>
+      <div class="meta" id="item"></div>
+      <h1 id="goal" tabindex="-1"></h1>
+      <p id="origin"></p>
+      <p id="source"></p>
+      <h2>Which lifts, in what order?</h2>
+      <div id="choices"></div>
+      <div class="tools">
+        <button id="unknown">No supported lift</button><button id="unsure">Unsure</button
+        ><button id="clear">Clear answer</button>
+      </div>
+      <p role="status" id="summary"></p>
+      <label
+        >Optional note about this notice<textarea rows="2" maxlength="500" id="note"></textarea>
+      </label>
+    </section>
+    <footer>
+      <button id="prev">Previous</button
+      ><select aria-label="Jump to question" id="jump"></select
+      ><button id="next" class="primary">Next</button
+      ><button id="export" disabled>Save responses</button>
+    </footer>
+    <small id="saved"
+      >Answers stay in this browser. Save your completed responses as JSON. No network access is
+      needed.</small
+    >
+  </main>
+  <script id="questions" type="application/json">
+    __PLAN_DATA__
+  </script>
+  <script>
+    const find = (id) => document.getElementById(id)
+    const { snapshot, questions } = JSON.parse(find('questions').textContent)
+    const store = 'plan-c-review-' + snapshot
+    const empty = (id) => ({ id, choice: null, via: [], note: '' })
+    let i = 0,
+      responses = questions.map((q) => empty(q.id))
+    try {
+      const data = JSON.parse(localStorage.getItem(store))
+      if (data?.length === questions.length) responses = data
+    } catch {}
+    const count = () => responses.filter((r) => r.choice !== null).length
+    function save() {
+      try {
+        localStorage.setItem(store, JSON.stringify(responses))
+      } catch {
+        find('saved').textContent =
+          'Storage unavailable. Leave this tab open until you save all responses.'
+      }
+    }
+    function refresh() {
+      const a = responses[i]
+      find('unknown').setAttribute('aria-pressed', a.choice === 'unsupported')
+      find('unsure').setAttribute('aria-pressed', a.choice === 'uncertain')
+      find('summary').textContent =
+        a.choice === 'path'
+          ? a.via.join(' → ')
+          : a.choice === 'unsupported'
+            ? 'No supported lift'
+            : a.choice === 'uncertain'
+              ? 'Unsure'
+              : 'No selection yet'
+      find('progress').textContent = count() + ' of ' + questions.length + ' answered'
+      find('bar').max = questions.length
+      find('bar').value = count()
+      find('export').disabled = count() !== questions.length
+      find('prev').disabled = i === 0
+      find('next').textContent = i === questions.length - 1 ? 'Find unanswered' : 'Next'
+      find('next').disabled = i === questions.length - 1 && count() === questions.length
+      find('jump').replaceChildren(
+        ...responses.map((r, j) => new Option((r.choice ? '✓ ' : '') + 'Question ' + r.id, j))
+      )
+      find('jump').value = i
+      for (const b of find('choices').children) {
+        const n = a.via.indexOf(b.dataset.id)
+        b.firstChild.textContent = (n === -1 ? '' : n + 1 + '. ') + b.dataset.id
+        b.setAttribute('aria-pressed', n !== -1)
+      }
+      save()
+    }
+    function show() {
+      const q = questions[i]
+      find('item').textContent =
+        'QUESTION ' + q.id + ' / ' + questions.length + '    ·    ' + q.asset + ' unavailable'
+      find('goal').textContent = q.goal[0].toUpperCase() + q.goal.slice(1)
+      find('origin').textContent = 'Start at the ' + q.origin + '.'
+      find('source').textContent = q.instructions
+      find('choices').replaceChildren()
+      for (const [id, location] of q.inventory) {
+        if (id === q.asset) continue
+        const b = document.createElement('button')
+        b.dataset.id = id
+        b.append(document.createElement('b'), document.createElement('span'))
+        b.lastChild.textContent = location
+        b.onclick = () => {
+          const a = responses[i]
+          a.via = a.via.includes(id) ? a.via.filter((item) => item !== id) : [...a.via, id]
+          a.choice = a.via.length ? 'path' : null
+          refresh()
+        }
+        find('choices').append(b)
+      }
+      find('note').value = responses[i].note
+      refresh()
+    }
+    function go(to) {
+      if (to < 0 || to >= questions.length) return
+      i = to
+      show()
+      find('goal').focus()
+      find('item').scrollIntoView({ block: 'start' })
+    }
+    find('unknown').onclick = () => {
+      Object.assign(responses[i], { choice: 'unsupported', via: [] })
+      refresh()
+    }
+    find('unsure').onclick = () => {
+      Object.assign(responses[i], { choice: 'uncertain', via: [] })
+      refresh()
+    }
+    find('clear').onclick = () => {
+      Object.assign(responses[i], { choice: null, via: [] })
+      refresh()
+    }
+    find('note').oninput = () => {
+      responses[i].note = find('note').value
+      save()
+    }
+    find('prev').onclick = () => go(i - 1)
+    find('next').onclick = () =>
+      go(i + 1 < questions.length ? i + 1 : responses.findIndex((r) => !r.choice))
+    find('jump').onchange = (e) => go(+e.target.value)
+    find('export').onclick = () => {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ snapshot, responses }, null, 2)], { type: 'application/json' })
+      )
+      link.download = 'plan-c-responses.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    }
+    show()
+  </script>
+</html>
