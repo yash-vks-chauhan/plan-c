@@ -48,6 +48,7 @@
     ],
     "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=10/2026-10.parquet",
     "key": "times-oct",
+    "planned": [],
     "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=10/2026-10.parquet",
     "start": "2026-10-25T15:50:00Z"
   },
@@ -100,6 +101,7 @@
     ],
     "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=12/2026-12.parquet",
     "key": "times-dec",
+    "planned": [],
     "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=12/2026-12.parquet",
     "start": "2026-12-06T05:05:00Z"
   },
@@ -251,6 +253,7 @@
     ],
     "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=10/2026-10.parquet",
     "key": "sixth",
+    "planned": [],
     "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=10/2026-10.parquet",
     "start": "2026-10-22T15:20:00Z"
   },
@@ -303,6 +306,22 @@
     ],
     "inventory": "https://data.transitlab.nyc/v1/elevator_equipment/year=2026/month=12/2026-12.parquet",
     "key": "heights",
+    "planned": [
+      {
+        "end": "12/05/2026 06:00:00 AM",
+        "id": "EL517",
+        "observedAt": "2026-12-05T00:00:29Z",
+        "rowId": "elevator_outages/date=2026-12-05/hour=00/elevator_outages-20261205T000029Z.json.gz#EL517|12/04/2026 10:00:00 PM#baseline",
+        "start": "12/04/2026 10:00:00 PM"
+      },
+      {
+        "end": "12/05/2026 06:00:00 AM",
+        "id": "EL518",
+        "observedAt": "2026-12-05T00:00:29Z",
+        "rowId": "elevator_outages/date=2026-12-05/hour=00/elevator_outages-20261205T000029Z.json.gz#EL518|12/04/2026 10:00:00 PM#baseline",
+        "start": "12/04/2026 10:00:00 PM"
+      }
+    ],
     "source": "https://data.transitlab.nyc/v1/elevator_outages/year=2026/month=12/2026-12.parquet",
     "start": "2026-12-05T05:15:00Z"
   }

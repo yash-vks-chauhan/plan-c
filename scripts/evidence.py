@@ -82,8 +82,23 @@ def clip(key, start, end, assets):
             state="reported" if incident in active else "unlisted",
             event=row["event"], reason=row["reason"], incident=row['outage_start'],
             rowId=row["row_id"]))
+    # Keep planned windows separate from later reports, including records
+    # whose incident IDs change when a scheduled outage becomes current.
+    planned = []
+    if key == "heights":
+        planned = rows("""
+            select equipment as id, outage_start as "start", estimated_return as "end",
+                   observed_at as "observedAt", row_id as "rowId"
+            from read_parquet(?) where equipment in (select unnest(?)) and is_upcoming
+              and observed_at <= ? and outage_start like '12/04/2026%'
+            qualify row_number() over (partition by equipment order by observed_at desc)=1
+            order by equipment
+        """,[data,assets,a])
+        assert len(planned) == 2
+        for x in planned:
+            x["observedAt"] = iso(x["observedAt"])
     return dict(key=key, start=iso(a),end=iso(b),ids=assets, events=events,
-        directions=directions, source=source, inventory=source2)
+        directions=directions, source=source, inventory=source2, planned=planned)
 
 result = [clip(*case) for case in CASES]
 out = ROOT / "data" / "history.json"

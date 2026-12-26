@@ -9,3 +9,10 @@ scripts/
 playwright-report/
 test-results/
 *.log
+
+worker/
+
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo

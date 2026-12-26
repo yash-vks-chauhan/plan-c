@@ -1,6 +1,6 @@
 import raw from '../data/history.json'
 export type ArchiveEvent={at:string,id:string,state:'reported'|'unlisted',event:string,reason:string,incident:string,rowId:string}
-export type HistoryCase={key:string,start:string,end:string,ids:string[],events:ArchiveEvent[],source:string,inventory:string,directions:Record<string,{instructions:string,observedAt:string,rowId:string}>}
+export type HistoryCase={key:string,planned:{id:string,start:string,end:string,observedAt:string,rowId:string}[],start:string,end:string,ids:string[],events:ArchiveEvent[],source:string,inventory:string,directions:Record<string,{instructions:string,observedAt:string,rowId:string}>}
 type Story=HistoryCase & {name:string,date:string,reason:string,primary:string[],backup:string[][]}
 export const historyCases:Story[]=(raw as unknown as HistoryCase[]).map(c=>{
  const times=c.key.startsWith('times')

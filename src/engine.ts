@@ -31,8 +31,8 @@ const nights = [...new Set(Object.values(plan))].sort((a,b)=>a-b)
 const ids=Object.keys(plan).map(Number)
 export const rules:Rule[]=[
  {key:'exit',title:'L platform to street', paths:[[609,611],[610,612]],sources:[610,609],kind:'Documented',detail:'An exit needs two working lifts. EL609 connects to EL611. EL610 connects to EL612. Keep at least one complete pair outside the work window.'},
- {key:'cross',title:'West mezzanine exit',paths:[[612],[615]],sources:[612,615],kind:'Documented',detail:'EL615 directs people on the mezzanine toward EL612. EL612 also lists the passageway to EL615. Keep one of these two specified exits outside the work window.'},
- {key:'turn',title:'Opposite-direction transfer',paths:[[616],[617]],sources:[616,617],kind:'Inferred',detail:'Each 1/2/3 notice suggests boarding in the opposite direction. The inventory maps the two directions to EL616 and EL617. Their separation is a planning assumption that an operator must confirm.'}
+ {key:'cross',title:'West mezzanine exit',paths:[[612],[615]],sources:[615,612],kind:'Documented',detail:'EL615 directs people on the mezzanine toward EL612. EL612 also lists the passageway to EL615. Keep one of these two specified exits outside the work window.'},
+ {key:'turn',title:'Opposite-direction transfer',paths:[[616],[617]],sources:[617,616],kind:'Inferred',detail:'Each 1/2/3 notice suggests boarding in the opposite direction. The inventory maps the two directions to EL616 and EL617. Their separation is a planning assumption that an operator must confirm.'}
 ]
 const first = ids.filter(i=>plan[i]===nights[0])
 export const cases:Record<Mode,Case>={
@@ -75,9 +75,10 @@ export function verifyProposal(input:RequestState,s:Schedule) {
 }
 type Candidate={s:Schedule,moved:number[],days:number,breaks:boolean}
 const memo:Partial<Record<Mode,Candidate[]>>={}
-export function enumerate(mode:Mode):Candidate[]{
- if(memo[mode])return memo[mode]!
- const c=cases[mode],s:Schedule={},result:Candidate[]=[]
+export function enumerate(mode:Mode, c:Case=cases[mode]):Candidate[]{
+ const reusable=c===cases[mode]||JSON.stringify(c)===JSON.stringify(cases[mode])
+ if(reusable&&memo[mode])return memo[mode]!
+ const s:Schedule={},result:Candidate[]=[]
  const remain=c.capacities?[...c.capacities]:c.nights.map(()=>c.ids.length)
  function visit(i:number){
   if(i===c.ids.length){
@@ -92,21 +93,31 @@ export function enumerate(mode:Mode):Candidate[]{
  visit(0)
  // Stable ties in ascending job and date order. Never suppress alternative optima.
  result.sort((a,b)=>a.moved.length-b.moved.length||a.days-b.days)
- memo[mode]=result
+ if(reusable)memo[mode]=result
  return result
 }
-export function optimizeSchedule(input:RequestState){
+const faultMemo=new Map<string,Candidate[]>()
+function candidates(input:RequestState,c:Case,all:Candidate[]){
+ const key=input.mode+':'+input.faults.map(f=>f.id+'-'+f.night).join(',')
+ const reusable=input.faults.length<=1 && all===memo[input.mode]
+ const old=reusable&&faultMemo.get(key)
+ if(old)return old
+ const keep=all.filter(x=>!x.breaks&&(!input.faults.length||!conflicts(c,x.s,input.faults).length))
+ if(reusable)faultMemo.set(key,keep)
+ return keep
+}
+export function optimizeSchedule(input:RequestState,c:Case=cases[input.mode]){
  validateState(input)
- const c=cases[input.mode],all=enumerate(input.mode)
- const feasible=all.filter(x=>!x.breaks&&(!input.faults.length||!conflicts(c,x.s,input.faults).length))
+ const all=enumerate(input.mode,c)
+ const feasible=candidates(input,c,all)
  const obey=(x:Candidate)=>x.moved.every(i=>!input.locks.includes(i))
  const allowed=feasible.filter(obey)
- const best=allowed[0]
+ const best=allowed.at(0)
  if(best&&!verifyProposal(input,best.s).ok)throw Error('Verification mismatch. Withholding plan.')
  // If impossible, identify a minimum set of constraints to ask about. Never relax them in the answer.
  const unlock=best?[]:feasible.map(x=>x.moved.filter(i=>input.locks.includes(i))).sort((a,b)=>a.length-b.length)[0]??[]
  const tied=best?allowed.filter(x=>x.moved.length===best.moved.length):[]
- const singleFixes=best?[]:input.faults.filter(f=>all.some(x=>!x.breaks&&obey(x)&&!conflicts(c,x.s,input.faults.filter(y=>y!==f)).length))
+ const singleFixes=best?[]:input.faults.filter(f=>candidates({...input,faults:input.faults.filter(y=>y!==f)},c,all).some(obey))
  return {
   total:all.length,eligible:all.filter(obey).length,valid:allowed.length,optima:tied.length,
   moves:best?.moved.length??null,proposal:best?.s??null, moved:best?.moved??[],unlock,singleFixes,
@@ -124,4 +135,21 @@ export function describe(input:RequestState,result:Solution){
  if(result.unlock.length)return 'No plan fits. Consider unlocking '+result.unlock.map(label).join(' and ')+' and running again.'
  if(result.singleFixes.length)return 'No plan fits. Review the simulated EL'+result.singleFixes[0].id+' outage on Jan '+result.singleFixes[0].night+'.'
  return 'No plan fits. Revisit the outage assumptions or available work windows.'
+}
+
+export function rejectedOptions(state:RequestState,solution:Solution){
+ const c=cases[state.mode]
+ if(state.mode==='challenge')return c.ids.filter(id=>!solution.moved.includes(id)||solution.moves!==1).map(id=>{
+  const errs=verifyProposal(state,{...c.original,[id]:6}).errors
+  return {id,reason:errs.join('. ')||'No reduction in moves'}
+ })
+ // Force each recommended job to stay. These counterfactuals distinguish a
+ // truly required move from a choice between multiple minimum-cost schedules.
+ const investigate=solution.proposal?solution.moved:state.locks
+ return investigate.map(id=>{
+  const locks=solution.proposal?[...state.locks,id]:state.locks.filter(x=>x!==id)
+  const other=optimizeSchedule({...state,locks})
+  const prefix=solution.proposal?'Keeping '+label(id)+' fixed':'Releasing '+label(id)+' alone'
+  return {id,reason:prefix+(other.moves===null?' leaves no feasible schedule.':' allows a minimum of '+other.moves+' changes.')}
+ })
 }
