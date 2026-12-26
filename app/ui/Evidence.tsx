@@ -353,6 +353,12 @@ function Sources() {
         Independent demonstration. No affiliation with or endorsement by the MTA. Source data can be
         incomplete, delayed or inaccurate. Use official information for travel.
       </p>
+      <div className="source-links">
+        <SourceLink url="https://github.com/yash-vks-chauhan/plan-c">
+          Source code and reproduction guide
+        </SourceLink>
+        <SourceLink url="/third-party.txt">Software and font licenses</SourceLink>
+      </div>
     </section>
   )
 }

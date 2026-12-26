@@ -21,7 +21,9 @@
     "stress": "tsx scripts/stress.ts",
     "check:data": "tsx scripts/check-data.ts",
     "refresh": "tsx scripts/refresh.ts",
-    "review": "tsx scripts/review.ts"
+    "review": "tsx scripts/review.ts",
+    "art": "node scripts/cover.mjs",
+    "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

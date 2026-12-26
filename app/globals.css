@@ -272,6 +272,9 @@ main.wrap-site {
   padding: 12px;
   background: var(--panel);
 }
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
 .skip:focus {
   top: 5px;
 }
