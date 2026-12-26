@@ -137,12 +137,24 @@ export function inspector(provider: Provider, meter: Meter, signal: AbortSignal)
     return decision.parse({ ...r.value, action, extraLocks: l.value.locks })
   }
 }
+// A request for the existing objective adds no constraints. Match the whole
+// note so a second instruction still goes through the lock and date checks.
+function requestsSearch(note: string) {
+  const q = note.replace(/\s+/g, ' ').replace(/^please,? /, '').replace(/[.!?]+$/, '')
+  return (
+    /^(solve|find a plan|find the best plan|replan|run plan c|optimize|protect all exits)$/.test(q) ||
+    /^find (?:a (?:plan|schedule) with )?the fewest (?:job )?(?:moves|changes)$/.test(q) ||
+    /^minimi[sz]e (?:the number of )?(?:job )?(?:moves|changes)$/.test(q) ||
+    /^move as few jobs as possible$/.test(q)
+  )
+}
+
 // Parse only explicit operator locks. No silent unlocking, rescheduling or ambiguous date interpretation.
 export function interpret(input: Ask): { locks: number[]; question?: string; directional: boolean } {
   const c = cases[input.mode],
     q = input.request.trim().toLowerCase().replaceAll('’', "'")
   const ask = (question: string) => ({ locks: [] as number[], question, directional: false })
-  if (!q) return { locks: [], directional: false }
+  if (!q || requestsSearch(q)) return { locks: [], directional: false }
   if (
     /\b(unlock|release|cancel|instead of|remove|reschedule only|ignore|except|don.t lock|do not lock|don.t keep|do not keep)\b/.test(
       q
@@ -192,12 +204,6 @@ export function interpret(input: Ask): { locks: number[]; question?: string; dir
     add.push(target)
   }
   if (!add.length) {
-    if (
-      /^(solve|find a plan|find the best plan|replan|run plan c|optimize|protect all exits)[.!?]*$/.test(
-        q
-      )
-    )
-      return { locks: [], directional: false }
     return ask(
       'Which job must stay on its original night? Try “Keep EL610 on January 5”. Use the outage controls to simulate failures.'
     )

@@ -29,6 +29,27 @@ test('source-grounding regression on the reviewed development set', () => {
     expect(graphFor(mode, grounded(mode, []))).toEqual(cases[mode])
   }
 })
+test('asking for the fewest changes runs the search with the current locks', async () => {
+  for (const note of [
+    'Find the fewest moves.',
+    'Please, find a schedule with the fewest job changes!',
+    'Minimize the number of moves',
+    'Move as few jobs as possible.',
+  ]) {
+    expect(interpret(request(note)), note).toEqual({ locks: [], directional: false })
+  }
+  for (const { locks, moves } of [
+    { locks: [], moves: 3 },
+    { locks: [610], moves: 4 },
+    { locks: [609, 610], moves: null },
+  ]) {
+    const input = { ...request('Find the fewest moves.'), locks, live: false }
+    const result = await analyze(input, { db, model: null })
+    expect(result.state.locks).toEqual(locks)
+    expect(result.status).toBe(moves === null ? 'impossible' : 'verified')
+    expect(result.solution?.moves).toBe(moves)
+  }
+})
 test('natural-language lock requests never unlock, reinterpret dates or hide conflicting instructions', () => {
   expect(
     interpret(
@@ -55,6 +76,10 @@ test('natural-language lock requests never unlock, reinterpret dates or hide con
     'keep EL610 and EL91',
     'Keep EL610 on January 5 unless EL611 moves',
     'Keep the EL617 uptown 1/2/3 lift fixed',
+    'Find the fewest moves. Unlock EL610.',
+    'Minimize changes but move EL610 to Jan 11.',
+    'Move as few jobs as possible unless EL609 fails.',
+    'Find a plan with zero moves.',
   ]) {
     expect(interpret(request(q)).question, q).toBeTruthy()
   }
